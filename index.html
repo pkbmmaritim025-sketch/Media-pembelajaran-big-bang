@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teori Big Bang & Tata Surya | Paket C PKBM Maritim</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome CDN untuk Ikon Astronomi & Sains -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Google Fonts: Fredoka (Ramah & Ceria untuk Judul) dan Inter (Sangat Jelas untuk Teks Bacaan) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Konfigurasi Kustom Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            space: {
+              950: '#070b1e',
+              900: '#0f1738',
+              800: '#1a2356',
+              700: '#2a2a72',
+            },
+            cosmic: {
+              purple: '#6d28d9',
+              violet: '#8b5cf6',
+              gold: '#fbbf24',
+              amber: '#f59e0b',
+              cyan: '#22d3ee',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- CSS Kustom untuk Animasi Antariksa, Orbit, Dentuman, & Interaksi -->
+  <style>
+    body {
+      background: radial-gradient(circle at top center, #1e1b4b 0%, #0f1738 45%, #070b1e 100%);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Kanvas bintang latar belakang */
+    #starfield-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Kartu efek kaca antariksa */
+    .space-card {
+      background: rgba(18, 25, 62, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(139, 92, 246, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .space-card-gold {
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.9), rgba(49, 46, 129, 0.85));
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 10px 30px rgba(251, 191, 36, 0.15);
+    }
+
+    /* Animasi Transisi Tab SPA */
+    .tab-panel {
+      display: none;
+      animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Animasi Melayang & Membal Ramah Pelajar */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes bounceSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 15px rgba(251, 191, 36, 0.55); }
+      50% { box-shadow: 0 0 32px rgba(251, 191, 36, 0.95), 0 0 50px rgba(139, 92, 246, 0.5); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.8s ease-in-out infinite;
+    }
+
+    .animate-bounce-soft {
+      animation: bounceSoft 2.6s ease-in-out infinite;
+    }
+
+    .glow-gold {
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+
+    /* Animasi Mengorbit untuk Mini Tata Surya di Home */
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .orbit-ring {
+      position: absolute;
+      border-radius: 9999px;
+      border: 1.5px dashed rgba(167, 139, 250, 0.35);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .orbit-track {
+      position: absolute;
+      inset: 0;
+      animation: orbitSpin linear infinite;
+    }
+
+    /* Animasi Dentuman Big Bang Ring */
+    @keyframes shockwave {
+      0% { transform: translate(-50%, -50%) scale(0.1); opacity: 1; border-width: 10px; }
+      100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; border-width: 1px; }
+    }
+
+    .shockwave-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 120px;
+      height: 120px;
+      border-radius: 9999px;
+      border: 6px solid #fbbf24;
+      pointer-events: none;
+      animation: shockwave 1.1s ease-out forwards;
+    }
+
+    /* Efek Hover Kartu Planet */
+    .planet-card {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .planet-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      border-color: #fbbf24;
+      box-shadow: 0 14px 28px rgba(251, 191, 36, 0.22);
+    }
+
+    /* Gaya Drag & Drop */
+    .draggable-item {
+      cursor: grab;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .draggable-item:active {
+      cursor: grabbing;
+    }
+
+    .draggable-item.selected-touch {
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.45);
+      transform: scale(1.04);
+    }
+
+    .drop-zone {
+      transition: all 0.2s ease;
+    }
+
+    .drop-zone.drag-over {
+      border-color: #fbbf24 !important;
+      background: rgba(251, 191, 36, 0.16) !important;
+      transform: scale(1.02);
+    }
+
+    /* Scrollbar rapi */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1026;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #4c1d95;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #fbbf24;
+    }
+
+    /* Konfeti animasi saat menang kuis */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(420px) rotate(540deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      animation: confettiFall 2.2s ease-out forwards;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- Latar Belakang Bintang Berkelip (Canvas Responsif) -->
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+  <!-- Kontainer Utama di Atas Canvas -->
+  <div class="relative z-10 flex flex-col min-h-screen">
+
+    <!-- ==================== HEADER & NAVIGASI SPA 6 TAB ==================== -->
+    <header class="sticky top-0 z-40 bg-space-950/90 backdrop-blur-lg border-b-2 border-indigo-500/30 shadow-xl">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3">
+        <!-- Baris Atas: Logo Identitas & Tombol Suara -->
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-purple-600 flex items-center justify-center shadow-lg border-2 border-amber-200/70 animate-bounce-soft shrink-0">
+              <i class="fa-solid fa-earth-asia text-white text-xl sm:text-2xl"></i>
+            </div>
+            <div>
+              <h1 class="font-display text-lg sm:text-2xl font-bold leading-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-cyan-300">
+                Eksplorasi Big Bang & Tata Surya
+              </h1>
+              <p class="text-xs sm:text-sm text-indigo-200 font-medium">
+                <i class="fa-solid fa-graduation-cap text-amber-400 mr-1"></i>
+                PKBM Maritim • Paket C (Fase F) Kelas 11
+              </p>
+            </div>
+          </div>
+
+          <!-- Kontrol Suara Interaktif -->
+          <button
+            id="audio-toggle-btn"
+            onclick="toggleAudio()"
+            class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-indigo-900/80 hover:bg-indigo-800 border-2 border-indigo-400/40 text-amber-300 font-semibold text-sm sm:text-base transition active:scale-95 shrink-0"
+            title="Aktifkan/Matikan Efek Suara"
+          >
+            <i id="audio-icon" class="fa-solid fa-volume-high"></i>
+            <span class="hidden sm:inline" id="audio-label">Suara Aktif</span>
+          </button>
+        </div>
+
+        <!-- Baris Bawah: 6 Menu Navigasi Tab Ramah Pelajar (Responsif Mobile & Desktop) -->
+        <nav aria-label="Navigasi Utama" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <button onclick="switchTab('home')" data-tab="home" class="nav-tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl font-display font-semibold text-sm sm:text-base transition-all duration-200 border-2">
+            <i class="fa-solid fa-rocket"></i>
+            <span>Home</span>
+          </button>
+          <button onclick="switchTab('tujuan')" data-tab="tujuan" class="nav-tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl font-display font-semibold text-sm sm:text-base transition-all duration-200 border-2">
+            <i class="fa-solid fa-bullseye"></i>
+            <span>Tujuan Belajar</span>
+          </button>
+          <button onclick="switchTab('materi')" data-tab="materi" class="nav-tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl font-display font-semibold text-sm sm:text-base transition-all duration-200 border-2">
+            <i class="fa-solid fa-book-open-reader"></i>
+            <span>Materi</span>
+          </button>
+          <button onclick="switchTab('kuis')" data-tab="kuis" class="nav-tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl font-display font-semibold text-sm sm:text-base transition-all duration-200 border-2">
+            <i class="fa-solid fa-circle-question"></i>
+            <span>Kuis Interaktif</span>
+          </button>
+          <button onclick="switchTab('dragdrop')" data-tab="dragdrop" class="nav-tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl font-display font-semibold text-sm sm:text-base transition-all duration-200 border-2">
+            <i class="fa-solid fa-puzzle-piece"></i>
+            <span>Drag & Drop</span>
+          </button>
+          <button onclick="switchTab('tentang')" data-tab="tentang" class="nav-tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl font-display font-semibold text-sm sm:text-base transition-all duration-200 border-2">
+            <i class="fa-solid fa-user-astronaut"></i>
+            <span>Tentang</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA SPA ==================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+      <!-- =================================================================== -->
+      <!-- TAB 1: HOME (BERANDA INTERAKTIF)                                    -->
+      <!-- =================================================================== -->
+      <section id="tab-home" class="tab-panel active space-y-8">
+        <!-- Hero Banner Antariksa -->
+        <div class="space-card-gold rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+            <!-- Teks Sambutan -->
+            <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-300 font-semibold text-sm sm:text-base">
+                <i class="fa-solid fa-sparkles"></i>
+                <span>Media Pembelajaran Interaktif • Paket C Kelas 11</span>
+              </div>
+
+              <h2 class="font-display text-3xl sm:text-5xl font-bold leading-tight text-white">
+                Dari <span class="text-amber-400">Dentuman Besar</span> Hingga Lahirnya <span class="text-cyan-300">Tata Surya Kita!</span>
+              </h2>
+
+              <p class="text-base sm:text-xl text-indigo-100 leading-relaxed">
+                Halo, Sobat Astronot <strong>PKBM Maritim</strong>! Pernahkah kamu bertanya-tanya bagaimana alam semesta dan Bumi tempat kita tinggal pertama kali terbentuk? Yuk, jelajahi sejarah <strong>Teori Big Bang</strong> dan keajaiban <strong>Sistem Tata Surya</strong> dengan cara yang seru dan interaktif!
+              </p>
+
+              <!-- Tombol Aksi Cepat -->
+              <div class="flex flex-wrap justify-center lg:justify-start gap-3 pt-2">
+                <button onclick="switchTab('materi')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-bold text-lg shadow-lg hover:scale-105 transition flex items-center gap-2 glow-gold">
+                  <i class="fa-solid fa-rocket"></i>
+                  Mulai Jelajahi Materi
+                </button>
+                <button onclick="triggerHomeBigBang()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-display font-bold text-lg border-2 border-purple-300/50 shadow-lg hover:scale-105 transition flex items-center gap-2">
+                  <i class="fa-solid fa-burst text-amber-300"></i>
+                  Picu Dentuman Big Bang!
+                </button>
+              </div>
+            </div>
+
+            <!-- Visualisasi Orbit Tata Surya Interaktif + Efek Dentuman -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center">
+              <div id="home-orbit-stage" class="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center rounded-full bg-indigo-950/60 border-2 border-indigo-400/30 shadow-inner overflow-hidden">
+                <!-- Matahari di Tengah -->
+                <div id="home-sun" class="relative z-20 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-transform duration-500 cursor-pointer" onclick="triggerHomeBigBang()" title="Klik untuk efek Big Bang!">
+                  <!-- SVG Matahari Kartun -->
+                  <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_0_20px_rgba(251,191,36,0.95)]">
+                    <circle cx="50" cy="50" r="36" fill="#fbbf24" />
+                    <circle cx="50" cy="50" r="29" fill="#f59e0b" />
+                    <!-- Wajah ceria matahari -->
+                    <circle cx="40" cy="46" r="3.5" fill="#451a03" />
+                    <circle cx="60" cy="46" r="3.5" fill="#451a03" />
+                    <path d="M 41 58 Q 50 66 59 58" stroke="#451a03" stroke-width="3.5" fill="none" stroke-linecap="round" />
+                    <circle cx="33" cy="53" r="3" fill="#fca5a5" opacity="0.7" />
+                    <circle cx="67" cy="53" r="3" fill="#fca5a5" opacity="0.7" />
+                  </svg>
+                </div>
+
+                <!-- Orbit 1: Merkurius & Venus -->
+                <div class="orbit-ring w-32 h-32 sm:w-36 sm:h-36">
+                  <div class="orbit-track" style="animation-duration: 7s;">
+                    <div class="w-4 h-4 rounded-full bg-slate-300 border border-slate-100 absolute -top-2 left-1/2 -translate-x-1/2 shadow"></div>
+                  </div>
+                </div>
+
+                <!-- Orbit 2: Bumi & Mars -->
+                <div class="orbit-ring w-48 h-48 sm:w-52 sm:h-52">
+                  <div class="orbit-track" style="animation-duration: 12s;">
+                    <div class="w-6 h-6 rounded-full bg-gradient-to-br from-sky-400 to-emerald-500 border-2 border-white/80 absolute -top-3 left-1/2 -translate-x-1/2 shadow-[0_0_10px_#38bdf8]"></div>
+                  </div>
+                  <div class="orbit-track" style="animation-duration: 16s; animation-delay: -5s;">
+                    <div class="w-5 h-5 rounded-full bg-gradient-to-br from-orange-500 to-red-600 border border-orange-200 absolute -bottom-2.5 left-1/2 -translate-x-1/2"></div>
+                  </div>
+                </div>
+
+                <!-- Orbit 3: Saturnus -->
+                <div class="orbit-ring w-64 h-64 sm:w-72 sm:h-72">
+                  <div class="orbit-track" style="animation-duration: 22s;">
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 flex items-center justify-center">
+                      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-200 to-amber-500 border border-yellow-100 relative">
+                        <div class="w-12 h-3 border-2 border-amber-300/90 rounded-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p id="home-bigbang-status" class="mt-3 text-sm sm:text-base text-amber-200 font-medium text-center">
+                <i class="fa-solid fa-hand-pointer mr-1"></i> Klik Matahari atau tombol ungu untuk simulasi Dentuman!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Menu Pintu Jelajah (Quick Access Cards) -->
+        <div>
+          <h3 class="font-display text-2xl sm:text-3xl font-bold text-amber-300 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-compass"></i> Pilih Petualangan Belajarmu
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div onclick="switchTab('tujuan')" class="space-card rounded-3xl p-5 cursor-pointer hover:border-amber-400 hover:-translate-y-1.5 transition-all group">
+              <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 border-2 border-cyan-400/50 flex items-center justify-center text-cyan-300 text-2xl mb-4 group-hover:scale-110 transition">
+                <i class="fa-solid fa-bullseye"></i>
+              </div>
+              <h4 class="font-display text-xl font-bold text-white mb-1">Tujuan Belajar</h4>
+              <p class="text-indigo-200 text-base">Pahami target kompetensi Fase F Kelas 11 sebelum meluncur ke antariksa.</p>
+            </div>
+
+            <div onclick="switchTab('materi')" class="space-card rounded-3xl p-5 cursor-pointer hover:border-amber-400 hover:-translate-y-1.5 transition-all group">
+              <div class="w-14 h-14 rounded-2xl bg-purple-500/20 border-2 border-purple-400/50 flex items-center justify-center text-purple-300 text-2xl mb-4 group-hover:scale-110 transition">
+                <i class="fa-solid fa-meteor"></i>
+              </div>
+              <h4 class="font-display text-xl font-bold text-white mb-1">Materi Interaktif</h4>
+              <p class="text-indigo-200 text-base">Pelajari Teori Big Bang, Nebula Matahari, dan 8 planet kartun penuh warna.</p>
+            </div>
+
+            <div onclick="switchTab('kuis')" class="space-card rounded-3xl p-5 cursor-pointer hover:border-amber-400 hover:-translate-y-1.5 transition-all group">
+              <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border-2 border-amber-400/50 flex items-center justify-center text-amber-300 text-2xl mb-4 group-hover:scale-110 transition">
+                <i class="fa-solid fa-trophy"></i>
+              </div>
+              <h4 class="font-display text-xl font-bold text-white mb-1">Kuis Interaktif</h4>
+              <p class="text-indigo-200 text-base">Uji pemahamanmu lewat 10 soal seru lengkap dengan skor & pembahasan!</p>
+            </div>
+
+            <div onclick="switchTab('dragdrop')" class="space-card rounded-3xl p-5 cursor-pointer hover:border-amber-400 hover:-translate-y-1.5 transition-all group">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400/50 flex items-center justify-center text-emerald-300 text-2xl mb-4 group-hover:scale-110 transition">
+                <i class="fa-solid fa-puzzle-piece"></i>
+              </div>
+              <h4 class="font-display text-xl font-bold text-white mb-1">Game Drag & Drop</h4>
+              <p class="text-indigo-200 text-base">Susun urutan 8 planet dan tahapan Big Bang sambil bermain!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fakta Seru Antariksa -->
+        <div class="space-card rounded-3xl p-6 sm:p-8">
+          <h3 class="font-display text-2xl font-bold text-cyan-300 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-lightbulb text-amber-400"></i> Tahukah Kamu? (Fakta Unik Kosmos)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-indigo-950/70 rounded-2xl p-5 border border-indigo-400/30">
+              <div class="text-amber-400 font-display text-2xl font-bold mb-1">13,8 Miliar Tahun</div>
+              <p class="text-base text-indigo-100">Usia alam semesta kita sejak peristiwa Dentuman Besar (Big Bang) terjadi.</p>
+            </div>
+            <div class="bg-indigo-950/70 rounded-2xl p-5 border border-indigo-400/30">
+              <div class="text-cyan-300 font-display text-2xl font-bold mb-1">4,6 Miliar Tahun</div>
+              <p class="text-base text-indigo-100">Usia Matahari dan planet-planet di Tata Surya yang terbentuk dari kabut nebula.</p>
+            </div>
+            <div class="bg-indigo-950/70 rounded-2xl p-5 border border-indigo-400/30">
+              <div class="text-pink-300 font-display text-2xl font-bold mb-1">Terus Mengembang!</div>
+              <p class="text-base text-indigo-100">Hingga detik ini, galaksi-galaksi di luar angkasa masih terus bergerak saling menjauh.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: TUJUAN PEMBELAJARAN                                          -->
+      <!-- =================================================================== -->
+      <section id="tab-tujuan" class="tab-panel space-y-6">
+        <div class="space-card-gold rounded-3xl p-6 sm:p-8 text-center sm:text-left">
+          <div class="flex flex-col sm:flex-row items-center gap-5">
+            <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-400 to-purple-600 flex items-center justify-center text-white text-4xl shadow-lg shrink-0 animate-float">
+              <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-purple-600/50 border border-purple-300/40 text-amber-300 text-sm font-semibold mb-2">
+                Kurikulum Merdeka • Paket C Fase F (Kelas 11)
+              </span>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Tujuan Pembelajaran</h2>
+              <p class="text-base sm:text-lg text-indigo-100 mt-1">
+                Panduan capaian dan target kompetensi pada materi <strong>Teori Big Bang & Sejarah Terbentuknya Sistem Tata Surya</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Capaian Pembelajaran -->
+        <div class="space-card rounded-3xl p-6 sm:p-8 border-l-8 border-l-amber-400">
+          <h3 class="font-display text-2xl font-bold text-amber-300 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-star"></i> Capaian Pembelajaran (CP)
+          </h3>
+          <p class="text-base sm:text-lg text-slate-100 leading-relaxed">
+            Peserta didik Paket C Fase F (Kelas 11) mampu menganalisis dinamika pembentukan jagat raya berdasarkan bukti-bukti ilmiah (<strong>Teori Big Bang</strong>), menguraikan proses terbentuknya <strong>Sistem Tata Surya</strong>, serta mengidentifikasi karakteristik dan kedudukan planet-planet dalam menumbuhkan rasa syukur terhadap kebesaran Tuhan Yang Maha Esa.
+          </p>
+        </div>
+
+        <!-- 4 Kartu Tujuan Pembelajaran -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="space-card rounded-3xl p-6 hover:border-cyan-400 transition">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 flex items-center justify-center font-display text-2xl font-bold shrink-0">
+                1
+              </div>
+              <div>
+                <h4 class="font-display text-xl font-bold text-cyan-300 mb-2">Memahami Konsep & Kronologi Big Bang</h4>
+                <p class="text-base sm:text-lg text-indigo-100 leading-relaxed">
+                  Siswa dapat menjelaskan pengertian Teori Dentuman Besar (Big Bang) dan mengurutkan tahapan perkembangan alam semesta mulai dari singularitas hingga terbentuknya galaksi.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-card rounded-3xl p-6 hover:border-amber-400 transition">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-400/50 flex items-center justify-center font-display text-2xl font-bold shrink-0">
+                2
+              </div>
+              <div>
+                <h4 class="font-display text-xl font-bold text-amber-300 mb-2">Mengidentifikasi Bukti Ilmiah Big Bang</h4>
+                <p class="text-base sm:text-lg text-indigo-100 leading-relaxed">
+                  Siswa mampu menyebutkan bukti pendukung Big Bang seperti pengembangan alam semesta (Hukum Hubble), radiasi latar belakang kosmik (CMB), dan kelimpahan unsur ringan.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-card rounded-3xl p-6 hover:border-purple-400 transition">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-300 border border-purple-400/50 flex items-center justify-center font-display text-2xl font-bold shrink-0">
+                3
+              </div>
+              <div>
+                <h4 class="font-display text-xl font-bold text-purple-300 mb-2">Menjelaskan Terbentuknya Tata Surya</h4>
+                <p class="text-base sm:text-lg text-indigo-100 leading-relaxed">
+                  Siswa dapat mendeskripsikan proses kelahiran Matahari dan planet-planet melalui Teori Nebula (kabut gas dan debu yang berotasi dan memadat).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-card rounded-3xl p-6 hover:border-emerald-400 transition">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 flex items-center justify-center font-display text-2xl font-bold shrink-0">
+                4
+              </div>
+              <div>
+                <h4 class="font-display text-xl font-bold text-emerald-300 mb-2">Mengenal & Mengurutkan 8 Planet</h4>
+                <p class="text-base sm:text-lg text-indigo-100 leading-relaxed">
+                  Siswa mampu membedakan planet dalam (Terestrial) dan planet luar (Jovian) serta menyusun urutan 8 planet dengan tepat melalui aktivitas interaktif.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alur Belajar -->
+        <div class="space-card rounded-3xl p-6 sm:p-8">
+          <h3 class="font-display text-2xl font-bold text-white mb-5 flex items-center gap-2">
+            <i class="fa-solid fa-route text-amber-400"></i> Langkah Seru Belajar Hari Ini
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-center">
+            <div class="bg-indigo-900/60 p-4 rounded-2xl border border-indigo-400/30">
+              <i class="fa-solid fa-book-open text-3xl text-cyan-300 mb-2"></i>
+              <div class="font-display font-bold text-lg text-white">1. Baca Materi</div>
+              <p class="text-sm text-indigo-200 mt-1">Pahami teori & coba simulasi dentuman</p>
+            </div>
+            <div class="bg-indigo-900/60 p-4 rounded-2xl border border-indigo-400/30">
+              <i class="fa-solid fa-globe text-3xl text-amber-300 mb-2"></i>
+              <div class="font-display font-bold text-lg text-white">2. Eksplorasi Planet</div>
+              <p class="text-sm text-indigo-200 mt-1">Klik setiap planet kartun untuk fakta uniknya</p>
+            </div>
+            <div class="bg-indigo-900/60 p-4 rounded-2xl border border-indigo-400/30">
+              <i class="fa-solid fa-puzzle-piece text-3xl text-emerald-300 mb-2"></i>
+              <div class="font-display font-bold text-lg text-white">3. Main Drag & Drop</div>
+              <p class="text-sm text-indigo-200 mt-1">Latih ingatan urutan planet & Big Bang</p>
+            </div>
+            <div class="bg-indigo-900/60 p-4 rounded-2xl border border-indigo-400/30">
+              <i class="fa-solid fa-medal text-3xl text-pink-300 mb-2"></i>
+              <div class="font-display font-bold text-lg text-white">4. Tantangan Kuis</div>
+              <p class="text-sm text-indigo-200 mt-1">Raih skor tertinggi & predikat Master Kosmos</p>
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-center">
+            <button onclick="switchTab('materi')" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-display font-bold text-lg shadow-lg hover:scale-105 transition flex items-center gap-2">
+              Lanjut ke Materi Pembelajaran <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 3: MATERI INTERAKTIF                                            -->
+      <!-- =================================================================== -->
+      <section id="tab-materi" class="tab-panel space-y-6">
+        <!-- Header Materi + Sub-Navigasi Bab -->
+        <div class="space-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+            <div>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-amber-300 flex items-center gap-3">
+                <i class="fa-solid fa-atom"></i> Materi Pembelajaran
+              </h2>
+              <p class="text-base sm:text-lg text-indigo-200 mt-1">
+                Pilih topik di bawah ini untuk belajar secara bertahap dan interaktif!
+              </p>
+            </div>
+          </div>
+
+          <!-- Sub-Tab Materi -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button onclick="switchSubMateri('bigbang')" data-sub="bigbang" class="sub-materi-btn px-4 py-3 rounded-2xl font-display font-semibold text-base border-2 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-burst"></i> 1. Teori Big Bang
+            </button>
+            <button onclick="switchSubMateri('bukti')" data-sub="bukti" class="sub-materi-btn px-4 py-3 rounded-2xl font-display font-semibold text-base border-2 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-telescope"></i> 2. Bukti Ilmiah
+            </button>
+            <button onclick="switchSubMateri('nebula')" data-sub="nebula" class="sub-materi-btn px-4 py-3 rounded-2xl font-display font-semibold text-base border-2 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-sun"></i> 3. Lahirnya Tata Surya
+            </button>
+            <button onclick="switchSubMateri('planet')" data-sub="planet" class="sub-materi-btn px-4 py-3 rounded-2xl font-display font-semibold text-base border-2 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-earth-americas"></i> 4. 8 Planet Tata Surya
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-MATERI 1: TEORI BIG BANG & SIMULASI WAKTU -->
+        <div id="sub-materi-bigbang" class="sub-materi-panel space-y-6">
+          <div class="space-card rounded-3xl p-6 sm:p-8 space-y-5">
+            <div class="flex items-center gap-3">
+              <span class="px-3.5 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-sm">BAB 1</span>
+              <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">Apa Itu Teori Big Bang (Dentuman Besar)?</h3>
+            </div>
+
+            <p class="text-base sm:text-lg text-slate-100 leading-relaxed">
+              <strong>Teori Big Bang</strong> adalah teori ilmiah yang paling diterima luas mengenai asal-usul alam semesta. Teori ini pertama kali digagas oleh ilmuwan Belgia <strong>Georges Lemaître</strong> pada tahun 1927, lalu diperkuat oleh pengamatan astronom <strong>Edwin Hubble</strong> pada tahun 1929.
+            </p>
+
+            <div class="bg-indigo-950/80 border-2 border-purple-400/40 rounded-2xl p-5 space-y-3">
+              <h4 class="font-display text-xl font-bold text-amber-300 flex items-center gap-2">
+                <i class="fa-solid fa-sparkles"></i> Inti Pemikiran Big Bang:
+              </h4>
+              <ul class="space-y-2.5 text-base sm:text-lg text-indigo-100">
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-circle-check text-cyan-400 mt-1 shrink-0"></i>
+                  <span>Sekitar <strong>13,8 miliar tahun lalu</strong>, seluruh materi, energi, ruang, dan waktu terkumpul dalam satu titik super padat dan super panas yang disebut <strong>Singularitas</strong>.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-circle-check text-cyan-400 mt-1 shrink-0"></i>
+                  <span>Titik singularitas tersebut mengalami <strong>pengembangan cepat (ekspansi dahsyat)</strong>—bukan sekadar ledakan di dalam ruang, melainkan ruang itu sendiri yang mengembang!</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-circle-check text-cyan-400 mt-1 shrink-0"></i>
+                  <span>Seiring alam semesta mengembang, suhunya perlahan <strong>mendingin</strong>, sehingga partikel-partikel kecil dapat bergabung membentuk atom, bintang, galaksi, hingga Tata Surya kita.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- SIMULASI INTERAKTIF SLIDER KRONOLOGI BIG BANG -->
+          <div class="space-card-gold rounded-3xl p-6 sm:p-8 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold text-amber-300 flex items-center gap-2">
+                  <i class="fa-solid fa-sliders"></i> Mesin Waktu Big Bang Interaktif
+                </h3>
+                <p class="text-base text-indigo-100">Geser pengatur waktu (slider) atau klik tombol di bawah untuk melihat evolusi alam semesta!</p>
+              </div>
+              <button onclick="playBigBangAnimation()" class="px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-bold text-base transition flex items-center justify-center gap-2 shrink-0">
+                <i class="fa-solid fa-play"></i> Putar Animasi Otomatis
+              </button>
+            </div>
+
+            <!-- Canvas Visualisasi Simulasi Big Bang -->
+            <div class="relative w-full h-64 sm:h-72 rounded-2xl bg-slate-950 border-2 border-indigo-400/50 overflow-hidden">
+              <canvas id="bigbang-sim-canvas" class="w-full h-full block"></canvas>
+              <div id="sim-badge" class="absolute top-3 left-3 px-4 py-1.5 rounded-full bg-purple-900/90 border border-amber-300/60 text-amber-300 font-display font-bold text-sm sm:text-base">
+                Tahap 1: Singularitas (t = 0)
+              </div>
+            </div>
+
+            <!-- Slider Kontrol -->
+            <div class="space-y-3">
+              <input
+                type="range"
+                id="bigbang-slider"
+                min="0"
+                max="4"
+                step="1"
+                value="0"
+                oninput="updateBigBangStage(parseInt(this.value))"
+                class="w-full h-3 bg-indigo-900 rounded-lg appearance-none cursor-pointer accent-amber-400"
+              />
+              <div class="grid grid-cols-5 text-xs sm:text-sm font-semibold text-center text-indigo-200 gap-1">
+                <button onclick="updateBigBangStage(0)" class="hover:text-amber-300">0. Singularitas</button>
+                <button onclick="updateBigBangStage(1)" class="hover:text-amber-300">1. Inflasi</button>
+                <button onclick="updateBigBangStage(2)" class="hover:text-amber-300">2. Atom & CMB</button>
+                <button onclick="updateBigBangStage(3)" class="hover:text-amber-300">3. Bintang & Galaksi</button>
+                <button onclick="updateBigBangStage(4)" class="hover:text-amber-300">4. Tata Surya</button>
+              </div>
+            </div>
+
+            <!-- Penjelasan Tahap Aktif -->
+            <div id="bigbang-stage-info" class="bg-indigo-950/90 rounded-2xl p-5 border border-amber-400/40">
+              <!-- Diisi otomatis oleh JavaScript -->
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-MATERI 2: BUKTI ILMIAH BIG BANG -->
+        <div id="sub-materi-bukti" class="sub-materi-panel hidden space-y-6">
+          <div class="space-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex items-center gap-3">
+              <span class="px-3.5 py-1 rounded-full bg-cyan-400 text-slate-950 font-display font-bold text-sm">BAB 2</span>
+              <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">3 Bukti Ilmiah Kuat Teori Big Bang</h3>
+            </div>
+            <p class="text-base sm:text-lg text-indigo-100 leading-relaxed">
+              Mengapa para astronom yakin bahwa Big Bang benar-benar terjadi? Berikut adalah 3 bukti utama hasil pengamatan teleskop dan satelit luar angkasa:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <!-- Bukti 1 -->
+              <div class="bg-gradient-to-b from-indigo-900/90 to-slate-900/90 rounded-3xl p-6 border-2 border-cyan-400/40 flex flex-col justify-between">
+                <div>
+                  <div class="w-16 h-16 rounded-2xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-3xl mb-4">
+                    <i class="fa-solid fa-arrows-left-right-to-line"></i>
+                  </div>
+                  <h4 class="font-display text-xl font-bold text-cyan-300 mb-2">1. Pergeseran Merah (Hukum Hubble)</h4>
+                  <p class="text-base text-indigo-100 leading-relaxed">
+                    Edwin Hubble menemukan bahwa cahaya dari galaksi jauh bergeser ke arah spektrum merah (<em>Redshift</em>). Ini membuktikan galaksi-galaksi sedang bergerak <strong>saling menjauh</strong>—artinya alam semesta terus mengembang!
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-indigo-700/60 text-sm text-amber-300 font-semibold">
+                  <i class="fa-solid fa-lightbulb mr-1"></i> Analogi: Seperti titik-titik pada permukaan balon yang ditiup semakin besar.
+                </div>
+              </div>
+
+              <!-- Bukti 2 -->
+              <div class="bg-gradient-to-b from-purple-900/90 to-slate-900/90 rounded-3xl p-6 border-2 border-amber-400/40 flex flex-col justify-between">
+                <div>
+                  <div class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-3xl mb-4">
+                    <i class="fa-solid fa-satellite-dish"></i>
+                  </div>
+                  <h4 class="font-display text-xl font-bold text-amber-300 mb-2">2. Radiasi Latar Belakang Kosmik (CMB)</h4>
+                  <p class="text-base text-indigo-100 leading-relaxed">
+                    Pada tahun 1965, Arno Penzias & Robert Wilson mendeteksi sisa "gema panas" berupa gelombang mikro merata di seluruh penjuru langit. Itulah sisa energi cahaya purba dari masa awal Big Bang.
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-indigo-700/60 text-sm text-cyan-300 font-semibold">
+                  <i class="fa-solid fa-temperature-low mr-1"></i> Suhunya kini telah mendingin hingga sekitar -270°C (2,7 Kelvin).
+                </div>
+              </div>
+
+              <!-- Bukti 3 -->
+              <div class="bg-gradient-to-b from-indigo-900/90 to-slate-900/90 rounded-3xl p-6 border-2 border-emerald-400/40 flex flex-col justify-between">
+                <div>
+                  <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-3xl mb-4">
+                    <i class="fa-solid fa-flask-vial"></i>
+                  </div>
+                  <h4 class="font-display text-xl font-bold text-emerald-300 mb-2">3. Kelimpahan Unsur Ringan</h4>
+                  <p class="text-base text-indigo-100 leading-relaxed">
+                    Komposisi kimia alam semesta didominasi oleh sekitar <strong>75% Hidrogen</strong> dan <strong>25% Helium</strong>. Rasio ini cocok persis dengan perhitungan reaksi nuklir (nukleosintesis) beberapa menit pasca Big Bang.
+                  </p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-indigo-700/60 text-sm text-emerald-300 font-semibold">
+                  <i class="fa-solid fa-atom mr-1"></i> Hidrogen & Helium menjadi bahan bakar utama bintang-bintang!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-MATERI 3: SEJARAH TERBENTUKNYA TATA SURYA (TEORI NEBULA) -->
+        <div id="sub-materi-nebula" class="sub-materi-panel hidden space-y-6">
+          <div class="space-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex items-center gap-3">
+              <span class="px-3.5 py-1 rounded-full bg-purple-400 text-slate-950 font-display font-bold text-sm">BAB 3</span>
+              <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">Bagaimana Tata Surya Kita Terbentuk? (Teori Nebula)</h3>
+            </div>
+
+            <p class="text-base sm:text-lg text-slate-100 leading-relaxed">
+              Sekitar <strong>9 miliar tahun setelah Big Bang</strong> (atau <strong>4,6 miliar tahun yang lalu</strong>), di salah satu lengan Galaksi Bima Sakti, terbentuklah Sistem Tata Surya kita. Teori yang paling kuat menjelaskannya adalah <strong>Teori Nebula (Kabut Surya)</strong> yang dikembangkan oleh Immanuel Kant dan Pierre-Simon Laplace.
+            </p>
+
+            <!-- 4 Tahap Proses Teori Nebula -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="bg-indigo-950/80 p-5 rounded-3xl border-2 border-indigo-400/40 flex gap-4 items-start">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 text-white font-display font-bold text-2xl flex items-center justify-center shrink-0">1</div>
+                <div>
+                  <h4 class="font-display text-xl font-bold text-amber-300">Awan Gas & Debu Raksasa (Nebula)</h4>
+                  <p class="text-base text-indigo-100 mt-1">Berawal dari awan gas (hidrogen, helium) dan debu kosmik sisa ledakan bintang purba (supernova) yang melayang di luar angkasa.</p>
+                </div>
+              </div>
+
+              <div class="bg-indigo-950/80 p-5 rounded-3xl border-2 border-indigo-400/40 flex gap-4 items-start">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white font-display font-bold text-2xl flex items-center justify-center shrink-0">2</div>
+                <div>
+                  <h4 class="font-display text-xl font-bold text-amber-300">Runtuh & Berotasi Membentuk Piringan</h4>
+                  <p class="text-base text-indigo-100 mt-1">Gaya gravitasi menarik kabut ke pusat. Awan mulai berputar semakin cepat dan memipih seperti piringan cakram (<em>protoplanetary disk</em>).</p>
+                </div>
+              </div>
+
+              <div class="bg-indigo-950/80 p-5 rounded-3xl border-2 border-indigo-400/40 flex gap-4 items-start">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 text-white font-display font-bold text-2xl flex items-center justify-center shrink-0">3</div>
+                <div>
+                  <h4 class="font-display text-xl font-bold text-amber-300">Kelahiran Matahari (Proto-Matahari)</h4>
+                  <p class="text-base text-indigo-100 mt-1">Bagian tengah piringan menjadi sangat padat dan super panas hingga memicu reaksi fusi nuklir. Lahirlah <strong>Matahari</strong> yang menyinari seluruh sistem!</p>
+                </div>
+              </div>
+
+              <div class="bg-indigo-950/80 p-5 rounded-3xl border-2 border-indigo-400/40 flex gap-4 items-start">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white font-display font-bold text-2xl flex items-center justify-center shrink-0">4</div>
+                <div>
+                  <h4 class="font-display text-xl font-bold text-amber-300">Pembentukan Planet (Akresi)</h4>
+                  <p class="text-base text-indigo-100 mt-1">Sisa debu & gas di sekeliling Matahari bertumbukan dan menggumpal (planetesimal). Dekat Matahari terbentuk <strong>Planet Batuan</strong>, di area dingin luar terbentuk <strong>Planet Raksasa Gas & Es</strong>.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Perbandingan Planet Dalam vs Planet Luar -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <div class="rounded-2xl p-5 bg-orange-950/40 border-2 border-orange-400/50">
+                <h4 class="font-display text-xl font-bold text-orange-300 mb-2 flex items-center gap-2">
+                  <i class="fa-solid fa-fire"></i> Planet Dalam (Terestrial / Batuan)
+                </h4>
+                <p class="text-base text-indigo-100"><strong>Merkurius, Venus, Bumi, Mars.</strong> Berukuran lebih kecil, permukaan padat berbatu, dekat Matahari, sedikit satelit, dan tidak bercincin.</p>
+              </div>
+              <div class="rounded-2xl p-5 bg-sky-950/40 border-2 border-cyan-400/50">
+                <h4 class="font-display text-xl font-bold text-cyan-300 mb-2 flex items-center gap-2">
+                  <i class="fa-solid fa-wind"></i> Planet Luar (Jovian / Raksasa Gas & Es)
+                </h4>
+                <p class="text-base text-indigo-100"><strong>Jupiter, Saturnus, Uranus, Neptunus.</strong> Berukuran raksasa, tersusun dari gas/es, memiliki banyak satelit (bulan), dan semuanya memiliki sistem cincin!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-MATERI 4: GALERI 8 PLANET KARTUN INTERAKTIF -->
+        <div id="sub-materi-planet" class="sub-materi-panel hidden space-y-6">
+          <div class="space-card rounded-3xl p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+              <div>
+                <span class="px-3.5 py-1 rounded-full bg-emerald-400 text-slate-950 font-display font-bold text-sm">BAB 4</span>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mt-2">Eksplorasi 8 Planet Tata Surya</h3>
+                <p class="text-base sm:text-lg text-indigo-200">Klik kartu planet kartun di bawah ini untuk melihat karakteristik dan fakta serunya!</p>
+              </div>
+            </div>
+
+            <!-- Grid Kartu Planet Kartun (Di-render via JavaScript) -->
+            <div id="planet-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <!-- Konten planet diisi otomatis oleh JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 4: KUIS INTERAKTIF                                              -->
+      <!-- =================================================================== -->
+      <section id="tab-kuis" class="tab-panel space-y-6">
+        <div class="space-card rounded-3xl p-6 sm:p-8 relative overflow-hidden" id="quiz-container-card">
+          <!-- Area Konfeti -->
+          <div id="confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+
+          <!-- LAYAR AWAL KUIS -->
+          <div id="quiz-start-screen" class="text-center max-w-2xl mx-auto py-6 space-y-5">
+            <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-purple-600 flex items-center justify-center text-white text-5xl shadow-xl animate-float">
+              <i class="fa-solid fa-astronaut"></i>
+            </div>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-amber-300">Kuis Interaktif Antariksa</h2>
+            <p class="text-base sm:text-xl text-indigo-100 leading-relaxed">
+              Siap menguji pengetahuanmu tentang <strong>Teori Big Bang</strong> dan <strong>Sistem Tata Surya</strong>? Tersedia <strong>10 soal pilihan ganda</strong> dengan pembahasan langsung!
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 text-sm sm:text-base">
+              <span class="px-4 py-2 rounded-full bg-indigo-900/80 border border-indigo-400/40 text-cyan-300 font-semibold">
+                <i class="fa-solid fa-list-check mr-1"></i> 10 Soal Seru
+              </span>
+              <span class="px-4 py-2 rounded-full bg-indigo-900/80 border border-indigo-400/40 text-amber-300 font-semibold">
+                <i class="fa-solid fa-bolt mr-1"></i> Umpan Balik Instan
+              </span>
+              <span class="px-4 py-2 rounded-full bg-indigo-900/80 border border-indigo-400/40 text-emerald-300 font-semibold">
+                <i class="fa-solid fa-award mr-1"></i> Predikat Astronot
+              </span>
+            </div>
+            <div class="pt-3">
+              <button onclick="startQuiz()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-bold text-xl shadow-xl hover:scale-105 transition glow-gold">
+                <i class="fa-solid fa-play mr-2"></i> Mulai Kuis Sekarang!
+              </button>
+            </div>
+          </div>
+
+          <!-- LAYAR SOAL KUIS -->
+          <div id="quiz-play-screen" class="hidden space-y-6">
+            <!-- Header Progress Kuis -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-indigo-500/30">
+              <div class="flex items-center gap-3">
+                <span id="quiz-progress-badge" class="px-4 py-1.5 rounded-full bg-purple-600 text-white font-display font-bold text-base">
+                  Soal 1 / 10
+                </span>
+                <span id="quiz-score-badge" class="px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 font-display font-bold text-base">
+                  Skor: 0
+                </span>
+              </div>
+              <div class="w-full sm:w-56 h-3.5 bg-indigo-950 rounded-full overflow-hidden border border-indigo-500/40">
+                <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all duration-300" style="width: 10%;"></div>
+              </div>
+            </div>
+
+            <!-- Teks Pertanyaan -->
+            <div class="bg-indigo-950/75 rounded-2xl p-5 sm:p-6 border border-indigo-400/30">
+              <h3 id="quiz-question-text" class="font-display text-xl sm:text-2xl font-bold text-white leading-snug">
+                Memuat pertanyaan...
+              </h3>
+            </div>
+
+            <!-- Pilihan Jawaban -->
+            <div id="quiz-options-list" class="grid grid-cols-1 gap-3">
+              <!-- Opsi A-D diisi JS -->
+            </div>
+
+            <!-- Box Feedback & Pembahasan -->
+            <div id="quiz-feedback-box" class="hidden rounded-2xl p-5 border-2">
+              <div class="flex items-start gap-3">
+                <i id="quiz-feedback-icon" class="text-2xl mt-0.5"></i>
+                <div>
+                  <h4 id="quiz-feedback-title" class="font-display text-xl font-bold"></h4>
+                  <p id="quiz-feedback-desc" class="text-base text-slate-100 mt-1 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tombol Lanjut -->
+            <div class="flex justify-end">
+              <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-7 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-display font-bold text-lg shadow-lg transition hover:scale-105">
+                Soal Berikutnya <i class="fa-solid fa-arrow-right ml-2"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- LAYAR HASIL KUIS -->
+          <div id="quiz-result-screen" class="hidden text-center max-w-2xl mx-auto py-6 space-y-5">
+            <div id="quiz-result-icon" class="text-6xl mb-2">🏆</div>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-amber-300">Kuis Selesai!</h2>
+            <div id="quiz-result-rank" class="inline-block px-5 py-2 rounded-full bg-purple-600/80 border-2 border-amber-300 text-amber-200 font-display font-bold text-xl">
+              Master Kosmos
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+              <div class="bg-indigo-950/80 p-4 rounded-2xl border border-indigo-400/40">
+                <div class="text-sm text-indigo-300">Nilai Akhir</div>
+                <div id="quiz-final-score" class="font-display text-3xl font-bold text-amber-400">100</div>
+              </div>
+              <div class="bg-indigo-950/80 p-4 rounded-2xl border border-emerald-400/40">
+                <div class="text-sm text-emerald-300">Benar</div>
+                <div id="quiz-final-correct" class="font-display text-3xl font-bold text-emerald-400">10</div>
+              </div>
+              <div class="bg-indigo-950/80 p-4 rounded-2xl border border-rose-400/40">
+                <div class="text-sm text-rose-300">Salah</div>
+                <div id="quiz-final-wrong" class="font-display text-3xl font-bold text-rose-400">0</div>
+              </div>
+            </div>
+
+            <p id="quiz-result-message" class="text-base sm:text-lg text-indigo-100 leading-relaxed"></p>
+
+            <div class="flex flex-wrap justify-center gap-3 pt-3">
+              <button onclick="startQuiz()" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-display font-bold text-lg shadow-lg hover:scale-105 transition">
+                <i class="fa-solid fa-rotate-right mr-2"></i> Ulangi Kuis
+              </button>
+              <button onclick="switchTab('dragdrop')" class="px-7 py-3.5 rounded-2xl bg-indigo-700 hover:bg-indigo-600 text-white font-display font-bold text-lg border-2 border-indigo-400/50 transition">
+                <i class="fa-solid fa-puzzle-piece mr-2"></i> Main Drag & Drop
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 5: DRAG AND DROP INTERAKTIF (RAMAH MOUSE & LAYAR SENTUH HP)     -->
+      <!-- =================================================================== -->
+      <section id="tab-dragdrop" class="tab-panel space-y-6">
+        <div class="space-card rounded-3xl p-6 sm:p-8 space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-amber-300 flex items-center gap-3">
+                <i class="fa-solid fa-puzzle-piece"></i> Permainan Drag & Drop
+              </h2>
+              <p class="text-base sm:text-lg text-indigo-100 mt-1">
+                <strong>Seret & letakkan</strong> kartu ke kotak urutan yang benar! (Di HP/Tablet, kamu juga bisa <strong>ketuk kartu</strong> lalu <strong>ketuk kotak tujuan</strong>).
+              </p>
+            </div>
+
+            <!-- Pemilih Level Drag & Drop -->
+            <div class="flex flex-wrap gap-2">
+              <button onclick="initDragDropGame('planets')" id="dd-mode-planets" class="px-4 py-2.5 rounded-2xl font-display font-bold text-base border-2 transition">
+                <i class="fa-solid fa-earth-asia mr-1"></i> Level 1: 8 Planet
+              </button>
+              <button onclick="initDragDropGame('bigbang')" id="dd-mode-bigbang" class="px-4 py-2.5 rounded-2xl font-display font-bold text-base border-2 transition">
+                <i class="fa-solid fa-burst mr-1"></i> Level 2: Urutan Big Bang
+              </button>
+            </div>
+          </div>
+
+          <!-- Petunjuk Level Aktif -->
+          <div id="dd-instruction-banner" class="bg-purple-900/50 border-2 border-purple-400/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-base sm:text-lg text-amber-200 font-medium" id="dd-instruction-text">
+              Susun 8 planet dari yang terdekat hingga terjauh dari Matahari!
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="checkDragDropAnswers()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-display font-bold text-base shadow transition active:scale-95">
+                <i class="fa-solid fa-check-double mr-1"></i> Periksa Jawaban
+              </button>
+              <button onclick="resetCurrentDragDrop()" class="px-4 py-2.5 rounded-xl bg-indigo-800 hover:bg-indigo-700 text-white font-display font-semibold text-base border border-indigo-400/50 transition active:scale-95">
+                <i class="fa-solid fa-shuffle mr-1"></i> Acak Ulang
+              </button>
+            </div>
+          </div>
+
+          <!-- Area Bank Kartu (Draggable Items) -->
+          <div>
+            <h3 class="font-display text-xl font-bold text-cyan-300 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-hand-sparkles"></i> Pilihan Kartu (Seret atau Ketuk):
+            </h3>
+            <div id="dd-source-bank" class="min-h-[110px] p-4 rounded-2xl bg-slate-950/70 border-2 border-dashed border-indigo-400/50 flex flex-wrap gap-3 items-center justify-center">
+              <!-- Item draggable di-render via JS -->
+            </div>
+          </div>
+
+          <!-- Area Slot Tujuan (Drop Zones) -->
+          <div>
+            <h3 class="font-display text-xl font-bold text-amber-300 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-layer-group"></i> Letakkan Sesuai Urutan yang Benar:
+            </h3>
+            <div id="dd-drop-targets" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <!-- Slot tujuan di-render via JS -->
+            </div>
+          </div>
+
+          <!-- Status Hasil Cek Drag & Drop -->
+          <div id="dd-result-banner" class="hidden rounded-2xl p-5 border-2 text-center">
+            <h4 id="dd-result-title" class="font-display text-2xl font-bold"></h4>
+            <p id="dd-result-desc" class="text-base sm:text-lg mt-1"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 6: TENTANG PENGEMBANG & LEMBAGA                                 -->
+      <!-- =================================================================== -->
+      <section id="tab-tentang" class="tab-panel space-y-6">
+        <div class="space-card-gold rounded-3xl p-6 sm:p-10">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <!-- Avatar Kartun Tutor Astronot -->
+            <div class="md:col-span-4 flex flex-col items-center text-center">
+              <div class="w-40 h-40 rounded-full bg-gradient-to-br from-amber-400 via-purple-600 to-indigo-900 p-2 shadow-2xl animate-float">
+                <div class="w-full h-full rounded-full bg-space-900 flex items-center justify-center border-2 border-amber-300/70">
+                  <i class="fa-solid fa-user-astronaut text-7xl text-amber-300"></i>
+                </div>
+              </div>
+              <span class="mt-4 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-sm">
+                Tutor Pendidikan Kesetaraan
+              </span>
+            </div>
+
+            <!-- Biodata Pengembang -->
+            <div class="md:col-span-8 space-y-4">
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Tentang Media Pembelajaran</h2>
+              <p class="text-base sm:text-lg text-indigo-100 leading-relaxed">
+                Media pembelajaran berbasis web ini dirancang khusus untuk mendukung proses belajar mandiri maupun tatap muka bagi peserta didik <strong>Pendidikan Kesetaraan Paket C (Fase F – Kelas 11)</strong> di <strong>PKBM Maritim</strong> agar materi astronomi terasa menyenangkan, visual, dan mudah dipahami.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <div class="bg-indigo-950/80 p-4 rounded-2xl border border-indigo-400/40">
+                  <div class="text-sm text-amber-300 font-semibold"><i class="fa-solid fa-user-tie mr-1"></i> Nama Pengembang</div>
+                  <div class="font-display text-xl font-bold text-white mt-0.5">Ahmad Jarkasih, S.Pd</div>
+                </div>
+                <div class="bg-indigo-950/80 p-4 rounded-2xl border border-indigo-400/40">
+                  <div class="text-sm text-cyan-300 font-semibold"><i class="fa-solid fa-school mr-1"></i> Satuan Pendidikan</div>
+                  <div class="font-display text-xl font-bold text-white mt-0.5">PKBM Maritim</div>
+                </div>
+                <div class="bg-indigo-950/80 p-4 rounded-2xl border border-indigo-400/40">
+                  <div class="text-sm text-purple-300 font-semibold"><i class="fa-solid fa-users mr-1"></i> Sasaran Pengguna</div>
+                  <div class="font-display text-lg font-bold text-white mt-0.5">Siswa Paket C (Fase F) – Kelas 11</div>
+                </div>
+                <div class="bg-indigo-950/80 p-4 rounded-2xl border border-indigo-400/40">
+                  <div class="text-sm text-emerald-300 font-semibold"><i class="fa-solid fa-book mr-1"></i> Tema Utama</div>
+                  <div class="font-display text-lg font-bold text-white mt-0.5">Teori Big Bang & Sistem Tata Surya</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Petunjuk Penggunaan & Referensi -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-card rounded-3xl p-6 space-y-3">
+            <h3 class="font-display text-2xl font-bold text-cyan-300 flex items-center gap-2">
+              <i class="fa-solid fa-circle-info"></i> Panduan Penggunaan
+            </h3>
+            <ul class="space-y-2.5 text-base text-indigo-100">
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-check text-amber-400 mt-1"></i>
+                <span>Gunakan <strong>6 menu tab di bagian atas</strong> untuk berpindah antar halaman secara instan tanpa reload.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-check text-amber-400 mt-1"></i>
+                <span>Pada menu <strong>Materi</strong>, geser slider Mesin Waktu Big Bang dan klik setiap planet kartun untuk melihat info detailnya.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-check text-amber-400 mt-1"></i>
+                <span>Pada menu <strong>Drag & Drop</strong>, pengguna laptop dapat menyeret kartu dengan mouse, sedangkan pengguna HP/tablet cukup mengetuk kartu lalu mengetuk kotak tujuan.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-check text-amber-400 mt-1"></i>
+                <span>Tombol <strong>Suara</strong> di pojok kanan atas dapat dinyalakan atau dimatikan sesuai kenyamanan belajar.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="space-card rounded-3xl p-6 space-y-3">
+            <h3 class="font-display text-2xl font-bold text-amber-300 flex items-center gap-2">
+              <i class="fa-solid fa-book-bookmark"></i> Sumber Referensi Ilmiah
+            </h3>
+            <ul class="space-y-2.5 text-base text-indigo-100">
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-star text-purple-400 mt-1"></i>
+                <span>Kemendikbudristek RI – Modul Pendidikan Kesetaraan Paket C (Geografi & IPA Fase F).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-star text-purple-400 mt-1"></i>
+                <span>NASA Science – <em>Universe Overview (The Big Bang) & Solar System Exploration</em>.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-star text-purple-400 mt-1"></i>
+                <span>European Space Agency (ESA) – <em>History of the Universe & Planetary Formation</em>.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="mt-auto border-t border-indigo-500/30 bg-space-950/90 py-5 px-4 text-center">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-sm sm:text-base text-indigo-200">
+        <p>
+          <i class="fa-solid fa-rocket text-amber-400 mr-1"></i>
+          <strong>PKBM Maritim</strong> • Media Pembelajaran Paket C (Fase F – Kelas 11)
+        </p>
+        <p>
+          Dikembangkan oleh <strong class="text-amber-300">Ahmad Jarkasih, S.Pd</strong>
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL DETAIL PLANET (KUSTOM, TANPA ALERT) ==================== -->
+  <div id="planet-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" onclick="closePlanetModal(event)">
+    <div class="space-card-gold rounded-3xl max-w-lg w-full p-6 sm:p-7 relative animate-[fadeSlideUp_0.3s_ease]" onclick="event.stopPropagation()">
+      <button onclick="closePlanetModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-indigo-900/90 hover:bg-rose-600 text-white flex items-center justify-center transition" aria-label="Tutup">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+      <div id="planet-modal-content">
+        <!-- Diisi oleh JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NOTIFIKASI TOAST KUSTOM ==================== -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-5 py-3.5 rounded-2xl bg-indigo-900 border-2 border-amber-400 text-white shadow-2xl font-medium text-base flex items-center gap-3">
+    <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400 text-xl"></i>
+    <span id="toast-message">Pesan</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT TERSTRUKTUR & TERKOMENTARI                                 -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =========================================================================
+       1. PENGATURAN AUDIO SINTETIS (WEB AUDIO API - TANPA URL EKSTERNAL)
+       ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Mengaktifkan / Mematikan efek suara
+    function toggleAudio() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('audio-icon');
+      const label = document.getElementById('audio-label');
+      if (soundEnabled) {
+        icon.className = 'fa-solid fa-volume-high';
+        label.textContent = 'Suara Aktif';
+        playTone(620, 0.08, 'sine');
+        showToast('Efek suara diaktifkan!', 'fa-volume-high');
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark text-rose-400';
+        label.textContent = 'Suara Mati';
+        showToast('Efek suara dimatikan.', 'fa-volume-xmark');
+      }
+    }
+
+    // Fungsi pembuat nada sederhana untuk klik, benar, salah, & dentuman
+    function playTone(freq, duration = 0.12, type = 'sine', volume = 0.12) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {
+        // Abaikan jika browser membatasi audio otomatis
+      }
+    }
+
+    // Efek suara dentuman Big Bang lembut (sci-fi boom)
+    function playBigBangSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(32, ctx.currentTime + 0.75);
+        gain.gain.setValueAtTime(0.24, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.8);
+      } catch (e) {}
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.1, 'sine', 0.14);
+      setTimeout(() => playTone(659.25, 0.12, 'sine', 0.14), 90);
+      setTimeout(() => playTone(783.99, 0.22, 'sine', 0.15), 180);
+    }
+
+    function playWrongSound() {
+      playTone(260, 0.14, 'sawtooth', 0.08);
+      setTimeout(() => playTone(200, 0.22, 'sawtooth', 0.08), 130);
+    }
+
+    /* =========================================================================
+       2. NOTIFIKASI TOAST KUSTOM (PENGGANTI ALERT)
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(message, iconClass = 'fa-sparkles') {
+      const box = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-message');
+      const icon = document.getElementById('toast-icon');
+      msg.textContent = message;
+      icon.className = `fa-solid ${iconClass} text-amber-400 text-xl`;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2800);
+    }
+
+    /* =========================================================================
+       3. ANIMASI BINTANG LATAR BELAKANG (CANVAS RESPONSIF)
+       ========================================================================= */
+    const starCanvas = document.getElementById('starfield-canvas');
+    const starCtx = starCanvas.getContext('2d');
+    let stars = [];
+
+    function resizeStarfield() {
+      starCanvas.width = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+      const count = Math.min(130, Math.floor((starCanvas.width * starCanvas.height) / 11000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.9 + 0.4,
+        alpha: Math.random(),
+        speed: Math.random() * 0.02 + 0.005,
+        color: Math.random() > 0.8 ? '#fde68a' : (Math.random() > 0.6 ? '#a5f3fc' : '#ffffff'),
+      }));
+    }
+
+    function animateStarfield() {
+      starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      for (const s of stars) {
+        s.alpha += s.speed;
+        if (s.alpha > 1 || s.alpha < 0.15) s.speed *= -1;
+        starCtx.beginPath();
+        starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        starCtx.fillStyle = s.color;
+        starCtx.globalAlpha = Math.max(0.15, Math.min(1, s.alpha));
+        starCtx.fill();
+      }
+      starCtx.globalAlpha = 1;
+      requestAnimationFrame(animateStarfield);
+    }
+
+    /* =========================================================================
+       4. NAVIGASI TAB SINGLE PAGE APPLICATION (6 MENU UTAMA)
+       ========================================================================= */
+    function switchTab(tabName) {
+      playTone(500, 0.06, 'sine', 0.08);
+
+      // Sembunyikan semua panel tab
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.remove('active');
+      });
+
+      // Tampilkan panel target
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) {
+        target.classList.add('active');
+      }
+
+      // Perbarui gaya aktif pada tombol navigasi
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-tab') === tabName;
+        if (isCurrent) {
+          btn.className = 'nav-tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl font-display font-bold text-sm sm:text-base transition-all duration-200 border-2 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 border-amber-200 shadow-lg scale-[1.02]';
+        } else {
+          btn.className = 'nav-tab-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl font-display font-semibold text-sm sm:text-base transition-all duration-200 border-2 bg-indigo-950/70 hover:bg-indigo-800/80 text-indigo-100 border-indigo-500/35 hover:border-amber-300/60';
+        }
+      });
+
+      // Pastikan canvas simulasi Big Bang di-resize ulang jika membuka tab materi
+      if (tabName === 'materi') {
+        setTimeout(() => {
+          resizeBigBangSimCanvas();
+          drawBigBangSimFrame();
+        }, 60);
+      }
+
+      // Gulir halus ke atas halaman
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Efek Interaktif Dentuman Big Bang pada Beranda (Home)
+    function triggerHomeBigBang() {
+      playBigBangSound();
+      const stage = document.getElementById('home-orbit-stage');
+      const sun = document.getElementById('home-sun');
+      const status = document.getElementById('home-bigbang-status');
+
+      // Efek menyusut lalu meledak membesar
+      sun.style.transform = 'scale(0.3)';
+      setTimeout(() => {
+        sun.style.transform = 'scale(1.45)';
+        // Tambahkan 2 cincin gelombang kejut
+        for (let i = 0; i < 2; i++) {
+          const ring = document.createElement('div');
+          ring.className = 'shockwave-ring';
+          ring.style.borderColor = i === 0 ? '#fbbf24' : '#22d3ee';
+          ring.style.animationDelay = `${i * 0.15}s`;
+          stage.appendChild(ring);
+          setTimeout(() => ring.remove(), 1300);
+        }
+      }, 150);
+
+      setTimeout(() => {
+        sun.style.transform = 'scale(1)';
+      }, 650);
+
+      status.innerHTML = '<i class="fa-solid fa-burst text-amber-400 mr-1"></i> <strong>BOOM!</strong> Begitulah gambaran energi dahsyat yang mengawali alam semesta!';
+    }
+
+    /* =========================================================================
+       5. DATA ILUSTRASI KARTUN SVG & MATERI 8 PLANET TATA SURYA
+       ========================================================================= */
+    function createPlanetSVG(planetId) {
+      const svgs = {
+        merkurius: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto drop-shadow-lg">
+            <circle cx="60" cy="60" r="42" fill="#94a3b8" />
+            <circle cx="42" cy="40" r="7" fill="#64748b" />
+            <circle cx="76" cy="74" r="9" fill="#64748b" />
+            <circle cx="78" cy="40" r="5" fill="#cbd5e1" />
+            <circle cx="48" cy="56" r="4" fill="#1e293b" />
+            <circle cx="72" cy="56" r="4" fill="#1e293b" />
+            <path d="M 50 68 Q 60 76 70 68" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round" />
+          </svg>`,
+        venus: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto drop-shadow-lg">
+            <circle cx="60" cy="60" r="44" fill="#fbbf24" />
+            <path d="M 22 48 Q 60 36 98 48" stroke="#f59e0b" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.7" />
+            <path d="M 22 72 Q 60 84 98 72" stroke="#d97706" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.55" />
+            <circle cx="47" cy="55" r="4" fill="#451a03" />
+            <circle cx="73" cy="55" r="4" fill="#451a03" />
+            <path d="M 50 67 Q 60 75 70 67" stroke="#451a03" stroke-width="3.5" fill="none" stroke-linecap="round" />
+            <circle cx="38" cy="62" r="4" fill="#fb7185" opacity="0.65" />
+            <circle cx="82" cy="62" r="4" fill="#fb7185" opacity="0.65" />
+          </svg>`,
+        bumi: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto drop-shadow-lg">
+            <circle cx="60" cy="60" r="44" fill="#38bdf8" />
+            <path d="M 32 36 Q 48 28 54 44 Q 44 58 28 52 Z" fill="#22c55e" />
+            <path d="M 68 32 Q 92 38 88 58 Q 72 62 66 46 Z" fill="#16a34a" />
+            <path d="M 48 76 Q 68 72 76 92 Q 54 98 44 86 Z" fill="#22c55e" />
+            <circle cx="47" cy="56" r="4" fill="#0f172a" />
+            <circle cx="73" cy="56" r="4" fill="#0f172a" />
+            <path d="M 50 68 Q 60 77 70 68" stroke="#0f172a" stroke-width="3.5" fill="none" stroke-linecap="round" />
+            <circle cx="38" cy="63" r="3.5" fill="#fda4af" opacity="0.8" />
+            <circle cx="82" cy="63" r="3.5" fill="#fda4af" opacity="0.8" />
+          </svg>`,
+        mars: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto drop-shadow-lg">
+            <circle cx="60" cy="60" r="42" fill="#ef4444" />
+            <circle cx="40" cy="38" r="8" fill="#dc2626" />
+            <circle cx="80" cy="72" r="7" fill="#b91c1c" />
+            <ellipse cx="60" cy="22" rx="14" ry="5" fill="#f8fafc" opacity="0.85" />
+            <circle cx="47" cy="55" r="4" fill="#450a0a" />
+            <circle cx="73" cy="55" r="4" fill="#450a0a" />
+            <path d="M 51 67 Q 60 74 69 67" stroke="#450a0a" stroke-width="3.5" fill="none" stroke-linecap="round" />
+          </svg>`,
+        jupiter: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto drop-shadow-lg">
+            <circle cx="60" cy="60" r="46" fill="#fdba74" />
+            <path d="M 18 44 Q 60 38 102 44" stroke="#c2410c" stroke-width="8" fill="none" opacity="0.7" />
+            <path d="M 15 62 Q 60 66 105 62" stroke="#ea580c" stroke-width="6" fill="none" opacity="0.65" />
+            <path d="M 22 80 Q 60 85 98 80" stroke="#9a3412" stroke-width="7" fill="none" opacity="0.7" />
+            <ellipse cx="78" cy="72" rx="11" ry="7" fill="#dc2626" />
+            <circle cx="46" cy="53" r="4" fill="#431407" />
+            <circle cx="72" cy="53" r="4" fill="#431407" />
+            <path d="M 49 65 Q 59 73 69 65" stroke="#431407" stroke-width="3.5" fill="none" stroke-linecap="round" />
+          </svg>`,
+        saturnus: `
+          <svg viewBox="0 0 140 120" class="w-28 h-24 mx-auto drop-shadow-lg">
+            <ellipse cx="70" cy="64" rx="58" ry="16" fill="none" stroke="#fcd34d" stroke-width="8" transform="rotate(-14 70 64)" opacity="0.85" />
+            <circle cx="70" cy="60" r="36" fill="#fde047" />
+            <path d="M 36 52 Q 70 46 104 52" stroke="#eab308" stroke-width="6" fill="none" opacity="0.7" />
+            <ellipse cx="70" cy="64" rx="58" ry="16" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="90 95" transform="rotate(-14 70 64)" />
+            <circle cx="58" cy="56" r="3.5" fill="#422006" />
+            <circle cx="82" cy="56" r="3.5" fill="#422006" />
+            <path d="M 61 66 Q 70 73 79 66" stroke="#422006" stroke-width="3.2" fill="none" stroke-linecap="round" />
+          </svg>`,
+        uranus: `
+          <svg viewBox="0 0 130 120" class="w-24 h-24 mx-auto drop-shadow-lg">
+            <ellipse cx="65" cy="60" rx="14" ry="52" fill="none" stroke="#bae6fd" stroke-width="4" transform="rotate(15 65 60)" opacity="0.7" />
+            <circle cx="65" cy="60" r="38" fill="#67e8f9" />
+            <circle cx="53" cy="55" r="3.8" fill="#083344" />
+            <circle cx="77" cy="55" r="3.8" fill="#083344" />
+            <path d="M 56 66 Q 65 73 74 66" stroke="#083344" stroke-width="3.2" fill="none" stroke-linecap="round" />
+          </svg>`,
+        neptunus: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto drop-shadow-lg">
+            <circle cx="60" cy="60" r="42" fill="#3b82f6" />
+            <path d="M 22 48 Q 60 40 98 48" stroke="#1d4ed8" stroke-width="7" fill="none" opacity="0.75" />
+            <path d="M 24 74 Q 60 82 96 74" stroke="#60a5fa" stroke-width="5" fill="none" opacity="0.7" />
+            <circle cx="47" cy="56" r="4" fill="#172554" />
+            <circle cx="73" cy="56" r="4" fill="#172554" />
+            <path d="M 50 68 Q 60 75 70 68" stroke="#172554" stroke-width="3.5" fill="none" stroke-linecap="round" />
+          </svg>`,
+      };
+      return svgs[planetId] || '';
+    }
+
+    const planetsData = [
+      {
+        id: 'merkurius',
+        order: 1,
+        name: 'Merkurius',
+        nickname: 'Planet Terdekat & Terkecil',
+        type: 'Planet Dalam (Batuan)',
+        distance: '57,9 Juta km dari Matahari',
+        fact: 'Tidak memiliki atmosfer tebal sehingga suhu siangnya sangat panas (+430°C) dan malamnya sangat dingin (-180°C).',
+        colorClass: 'from-slate-600/40 to-slate-900/80',
+      },
+      {
+        id: 'venus',
+        order: 2,
+        name: 'Venus',
+        nickname: 'Bintang Fajar / Planet Terpanas',
+        type: 'Planet Dalam (Batuan)',
+        distance: '108,2 Juta km dari Matahari',
+        fact: 'Berotasi berlawanan arah (dari timur ke barat)! Efek rumah kaca tebal membuatnya menjadi planet paling panas di Tata Surya.',
+        colorClass: 'from-amber-600/40 to-orange-950/80',
+      },
+      {
+        id: 'bumi',
+        order: 3,
+        name: 'Bumi',
+        nickname: 'Planet Biru Penuh Kehidupan',
+        type: 'Planet Dalam (Batuan)',
+        distance: '149,6 Juta km dari Matahari',
+        fact: 'Satu-satunya planet yang diketahui memiliki air cair melimpah, atmosfer kaya oksigen, dan menopang kehidupan makhluk hidup.',
+        colorClass: 'from-sky-600/40 to-emerald-950/80',
+      },
+      {
+        id: 'mars',
+        order: 4,
+        name: 'Mars',
+        nickname: 'Si Planet Merah',
+        type: 'Planet Dalam (Batuan)',
+        distance: '227,9 Juta km dari Matahari',
+        fact: 'Berwarna merah karena kandungan karat (oksida besi) di tanahnya. Memiliki gunung tertinggi di Tata Surya, yaitu Olympus Mons!',
+        colorClass: 'from-red-600/40 to-rose-950/80',
+      },
+      {
+        id: 'jupiter',
+        order: 5,
+        name: 'Jupiter',
+        nickname: 'Raja Planet Terbesar',
+        type: 'Planet Luar (Raksasa Gas)',
+        distance: '778,5 Juta km dari Matahari',
+        fact: 'Planet terbesar di Tata Surya! Memiliki Bintik Merah Besar yang merupakan badai raksasa berumur ratusan tahun.',
+        colorClass: 'from-orange-600/40 to-amber-950/80',
+      },
+      {
+        id: 'saturnus',
+        order: 6,
+        name: 'Saturnus',
+        nickname: 'Permata Bercincin Indah',
+        type: 'Planet Luar (Raksasa Gas)',
+        distance: '1,43 Miliar km dari Matahari',
+        fact: 'Terkenal dengan cincin megah yang tersusun dari miliaran bongkahan es dan batu. Massa jenisnya lebih ringan dari air!',
+        colorClass: 'from-yellow-600/40 to-amber-950/80',
+      },
+      {
+        id: 'uranus',
+        order: 7,
+        name: 'Uranus',
+        nickname: 'Raksasa Es yang Miring',
+        type: 'Planet Luar (Raksasa Es)',
+        distance: '2,87 Miliar km dari Matahari',
+        fact: 'Sumbu rotasinya miring hampir 98 derajat sehingga terlihat seperti menggelinding mengelilingi Matahari!',
+        colorClass: 'from-cyan-600/40 to-sky-950/80',
+      },
+      {
+        id: 'neptunus',
+        order: 8,
+        name: 'Neptunus',
+        nickname: 'Planet Terjauh & Berangin Kencang',
+        type: 'Planet Luar (Raksasa Es)',
+        distance: '4,50 Miliar km dari Matahari',
+        fact: 'Berwarna biru pekat karena gas metana. Memiliki hembusan angin terkencang di Tata Surya hingga lebih dari 2.000 km/jam.',
+        colorClass: 'from-blue-600/40 to-indigo-950/80',
+      },
+    ];
+
+    // Render Galeri Planet di Tab Materi
+    function renderPlanetGallery() {
+      const container = document.getElementById('planet-gallery-grid');
+      container.innerHTML = planetsData
+        .map(
+          (p) => `
+          <div onclick="openPlanetModal('${p.id}')" class="planet-card cursor-pointer rounded-3xl p-5 bg-gradient-to-b ${p.colorClass} border-2 border-indigo-400/40 text-center flex flex-col items-center justify-between">
+            <span class="px-3 py-0.5 rounded-full bg-slate-950/70 text-amber-300 text-xs font-bold mb-2">Urutan ke-${p.order}</span>
+            <div class="my-1">${createPlanetSVG(p.id)}</div>
+            <h4 class="font-display text-2xl font-bold text-white mt-2">${p.name}</h4>
+            <p class="text-sm text-indigo-200 mb-3">${p.nickname}</p>
+            <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300">
+              <i class="fa-solid fa-circle-info"></i> Lihat Detail
+            </span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // Modal Detail Planet
+    function openPlanetModal(planetId) {
+      playTone(600, 0.08, 'sine', 0.1);
+      const p = planetsData.find((item) => item.id === planetId);
+      if (!p) return;
+
+      const modal = document.getElementById('planet-modal');
+      const content = document.getElementById('planet-modal-content');
+      content.innerHTML = `
+        <div class="text-center space-y-4">
+          <span class="inline-block px-4 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-sm">
+            Planet Urutan ke-${p.order} • ${p.type}
+          </span>
+          <div class="animate-float py-1">${createPlanetSVG(p.id)}</div>
+          <h3 class="font-display text-3xl font-bold text-white">${p.name}</h3>
+          <p class="text-amber-300 font-semibold text-lg">${p.nickname}</p>
+          <div class="bg-indigo-950/80 rounded-2xl p-4 border border-indigo-400/40 text-left space-y-2.5 text-base">
+            <p><strong class="text-cyan-300"><i class="fa-solid fa-ruler-horizontal mr-1.5"></i>Jarak Rata-rata:</strong> ${p.distance}</p>
+            <p><strong class="text-amber-300"><i class="fa-solid fa-sparkles mr-1.5"></i>Fakta Unik:</strong> ${p.fact}</p>
+          </div>
+          <button onclick="closePlanetModal()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-display font-bold text-lg hover:scale-[1.02] transition">
+            Tutup & Lanjut Eksplorasi
+          </button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePlanetModal() {
+      const modal = document.getElementById('planet-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* =========================================================================
+       6. SUB-NAVIGASI MATERI & SIMULASI MESIN WAKTU BIG BANG (CANVAS)
+       ========================================================================= */
+    function switchSubMateri(subName) {
+      playTone(540, 0.06, 'sine', 0.08);
+      document.querySelectorAll('.sub-materi-panel').forEach((el) => el.classList.add('hidden'));
+      const target = document.getElementById(`sub-materi-${subName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.sub-materi-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-sub') === subName;
+        if (active) {
+          btn.className = 'sub-materi-btn px-4 py-3 rounded-2xl font-display font-bold text-base border-2 transition flex items-center justify-center gap-2 bg-purple-600 text-white border-amber-300 shadow-lg';
+        } else {
+          btn.className = 'sub-materi-btn px-4 py-3 rounded-2xl font-display font-semibold text-base border-2 transition flex items-center justify-center gap-2 bg-indigo-950/70 hover:bg-indigo-800 text-indigo-200 border-indigo-500/40';
+        }
+      });
+
+      if (subName === 'bigbang') {
+        setTimeout(() => {
+          resizeBigBangSimCanvas();
+          drawBigBangSimFrame();
+        }, 50);
+      }
+    }
+
+    // Data 5 Tahapan Simulasi Big Bang
+    const bigBangStages = [
+      {
+        badge: 'Tahap 1: Singularitas (t = 0 detik)',
+        title: 'Titik Singularitas Super Padat',
+        desc: 'Seluruh energi dan materi alam semesta berada pada satu titik luar biasa kecil, sangat padat, dan bersuhu tak terhingga. Ruang dan waktu baru saja dimulai!',
+      },
+      {
+        badge: 'Tahap 2: Inflasi Kosmik (10⁻³² detik)',
+        title: 'Dentuman Besar & Pengembangan Cepat',
+        desc: 'Terjadi ekspansi dahsyat! Alam semesta mengembang jutaan kali lipat dalam sekejap mata. Partikel subatom seperti quark, elektron, proton, dan neutron mulai bermunculan.',
+      },
+      {
+        badge: 'Tahap 3: Pembentukan Atom & CMB (380.000 tahun)',
+        title: 'Alam Semesta Mulai Transparan',
+        desc: 'Suhu menurun hingga sekitar 3.000°C. Elektron bergabung dengan inti membentuk atom Hidrogen dan Helium. Cahaya pertama pun bebas memancar (kini terdeteksi sebagai Radiasi CMB).',
+      },
+      {
+        badge: 'Tahap 4: Era Bintang & Galaksi (200 Juta – 1 Miliar tahun)',
+        title: 'Kelahiran Bintang Pertama & Galaksi',
+        desc: 'Gaya gravitasi menarik gas hidrogen dan helium menjadi gumpalan raksasa yang menyala sebagai bintang pertama. Miliaran bintang berkumpul membentuk galaksi seperti Bima Sakti.',
+      },
+      {
+        badge: 'Tahap 5: Lahirnya Tata Surya (9 Miliar tahun / 4,6 Miliar th lalu)',
+        title: 'Terbentuknya Matahari, Bumi & Planet Lain',
+        desc: 'Dari kabut gas dan debu (Nebula) sisa ledakan bintang purba, lahirlah Matahari dan 8 planet termasuk Bumi—tempat tinggal kita hari ini!',
+      },
+    ];
+
+    let currentBigBangStage = 0;
+    let simParticles = [];
+    let simAutoTimer = null;
+
+    function initSimParticles() {
+      simParticles = Array.from({ length: 85 }, () => {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 0.85 + 0.1;
+        const colors = ['#fbbf24', '#38bdf8', '#c084fc', '#fb7185', '#ffffff'];
+        return {
+          angle,
+          dist,
+          size: Math.random() * 3.5 + 1.5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+        };
+      });
+    }
+
+    function resizeBigBangSimCanvas() {
+      const canvas = document.getElementById('bigbang-sim-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+    }
+
+    function updateBigBangStage(stageIndex) {
+      currentBigBangStage = stageIndex;
+      const slider = document.getElementById('bigbang-slider');
+      if (slider) slider.value = stageIndex;
+
+      const stage = bigBangStages[stageIndex];
+      document.getElementById('sim-badge').textContent = stage.badge;
+      document.getElementById('bigbang-stage-info').innerHTML = `
+        <h4 class="font-display text-xl sm:text-2xl font-bold text-amber-300 mb-1">${stage.title}</h4>
+        <p class="text-base sm:text-lg text-indigo-100 leading-relaxed">${stage.desc}</p>
+      `;
+
+      if (stageIndex === 1) {
+        playBigBangSound();
+      } else {
+        playTone(400 + stageIndex * 75, 0.08, 'sine', 0.09);
+      }
+      drawBigBangSimFrame();
+    }
+
+    function drawBigBangSimFrame() {
+      const canvas = document.getElementById('bigbang-sim-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.min(w, h) * 0.46;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Latar gradien kosmik sesuai tahap
+      const bgGrad = ctx.createRadialGradient(cx, cy, 5, cx, cy, maxR * 1.6);
+      if (currentBigBangStage === 0) {
+        bgGrad.addColorStop(0, '#ffffff');
+        bgGrad.addColorStop(0.08, '#fbbf24');
+        bgGrad.addColorStop(0.25, '#1e1b4b');
+        bgGrad.addColorStop(1, '#020617');
+      } else if (currentBigBangStage === 1) {
+        bgGrad.addColorStop(0, '#fef08a');
+        bgGrad.addColorStop(0.4, '#f97316');
+        bgGrad.addColorStop(0.75, '#7e22ce');
+        bgGrad.addColorStop(1, '#090d24');
+      } else if (currentBigBangStage === 2) {
+        bgGrad.addColorStop(0, '#f59e0b');
+        bgGrad.addColorStop(0.55, '#4c1d95');
+        bgGrad.addColorStop(1, '#0f172a');
+      } else {
+        bgGrad.addColorStop(0, '#1e1b4b');
+        bgGrad.addColorStop(1, '#020617');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Visualisasi per tahap
+      if (currentBigBangStage === 0) {
+        // Singularitas berkilau
+        ctx.beginPath();
+        ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 35;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else if (currentBigBangStage === 1 || currentBigBangStage === 2) {
+        // Partikel memancar keluar
+        const spread = currentBigBangStage === 1 ? 0.55 : 0.95;
+        for (const p of simParticles) {
+          const r = p.dist * maxR * spread;
+          const x = cx + Math.cos(p.angle) * r;
+          const y = cy + Math.sin(p.angle) * r;
+          ctx.beginPath();
+          ctx.arc(x, y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+        }
+        // Lingkaran gelombang ekspansi
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxR * spread, 0, Math.PI * 2);
+        ctx.strokeStyle = currentBigBangStage === 1 ? 'rgba(251,191,36,0.75)' : 'rgba(56,189,248,0.5)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else if (currentBigBangStage === 3) {
+        // Galaksi spiral sederhana tersebar
+        const galaxies = [
+          { x: cx - maxR * 0.65, y: cy - maxR * 0.25, c: '#a855f7' },
+          { x: cx + maxR * 0.55, y: cy - maxR * 0.35, c: '#38bdf8' },
+          { x: cx, y: cy + maxR * 0.35, c: '#fbbf24' },
+          { x: cx + maxR * 0.6, y: cy + maxR * 0.4, c: '#f472b6' },
+        ];
+        for (const p of simParticles) {
+          const x = (Math.cos(p.angle) * 0.5 + 0.5) * w;
+          const y = (Math.sin(p.angle * 1.7) * 0.5 + 0.5) * h;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, y, 2, 2);
+        }
+        galaxies.forEach((g) => {
+          ctx.save();
+          ctx.translate(g.x, g.y);
+          ctx.rotate(0.5);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 26, 10, 0, 0, Math.PI * 2);
+          ctx.fillStyle = g.c;
+          ctx.globalAlpha = 0.65;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 0, 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.globalAlpha = 1;
+          ctx.fill();
+          ctx.restore();
+        });
+      } else if (currentBigBangStage === 4) {
+        // Tata Surya terbentuk
+        // Matahari
+        ctx.beginPath();
+        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 24;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        const miniOrbits = [
+          { r: 42, color: '#94a3b8', size: 4, a: 0.4 },
+          { r: 62, color: '#fbbf24', size: 6, a: 2.1 },
+          { r: 84, color: '#38bdf8', size: 7, a: 3.8 },
+          { r: 108, color: '#ef4444', size: 5.5, a: 5.3 },
+          { r: Math.min(maxR, 134), color: '#fdba74', size: 10, a: 1.1 },
+        ];
+        miniOrbits.forEach((o) => {
+          if (o.r > maxR + 12) return;
+          ctx.beginPath();
+          ctx.arc(cx, cy, o.r, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          const px = cx + Math.cos(o.a) * o.r;
+          const py = cy + Math.sin(o.a) * o.r;
+          ctx.beginPath();
+          ctx.arc(px, py, o.size, 0, Math.PI * 2);
+          ctx.fillStyle = o.color;
+          ctx.fill();
+        });
+      }
+    }
+
+    function playBigBangAnimation() {
+      clearInterval(simAutoTimer);
+      let step = 0;
+      updateBigBangStage(step);
+      simAutoTimer = setInterval(() => {
+        step++;
+        if (step >= bigBangStages.length) {
+          clearInterval(simAutoTimer);
+          return;
+        }
+        updateBigBangStage(step);
+      }, 1700);
+    }
+
+    /* =========================================================================
+       7. MESIN KUIS INTERAKTIF (10 SOAL PAKET C KELAS 11)
+       ========================================================================= */
+    const quizQuestions = [
+      {
+        q: 'Siapakah ilmuwan Belgia yang pertama kali menggagas konsep awal Teori Big Bang pada tahun 1927?',
+        options: ['Isaac Newton', 'Georges Lemaître', 'Galileo Galilei', 'Nicolaus Copernicus'],
+        answer: 1,
+        explanation: 'Georges Lemaître mengusulkan gagasan "atom purba" yang mengembang, cikal bakal Teori Big Bang.',
+      },
+      {
+        q: 'Berapakah perkiraan usia alam semesta kita sejak peristiwa Dentuman Besar (Big Bang) terjadi?',
+        options: ['4,6 miliar tahun', '100 juta tahun', '13,8 miliar tahun', '50 miliar tahun'],
+        answer: 2,
+        explanation: 'Berdasarkan pengamatan teleskop ruang angkasa dan radiasi CMB, usia alam semesta sekitar 13,8 miliar tahun.',
+      },
+      {
+        q: 'Titik awal super padat dan super panas sebelum alam semesta mengembang disebut...',
+        options: ['Nebula', 'Supernova', 'Singularitas', 'Black Hole'],
+        answer: 2,
+        explanation: 'Singularitas adalah keadaan awal ketika seluruh materi dan energi alam semesta terkumpul dalam satu titik ekstrem.',
+      },
+      {
+        q: 'Pengamatan Edwin Hubble yang menunjukkan galaksi-galaksi bergerak saling menjauh dikenal dengan istilah...',
+        options: ['Pergeseran Merah (Redshift)', 'Efek Rumah Kaca', 'Gerhana Total', 'Gaya Sentrifugal'],
+        answer: 0,
+        explanation: 'Cahaya dari galaksi yang menjauh mengalami pergeseran panjang gelombang ke arah merah (Redshift), membuktikan alam semesta mengembang.',
+      },
+      {
+        q: 'Sisa "gema panas" gelombang mikro yang terdeteksi merata di seluruh langit sebagai bukti Big Bang disebut...',
+        options: ['Aurora Borealis', 'Radiasi Latar Belakang Kosmik (CMB)', 'Sinar Ultraviolet Matahari', 'Gelombang Radio Bumi'],
+        answer: 1,
+        explanation: 'Cosmic Microwave Background (CMB) adalah sisa radiasi cahaya purba dari masa 380.000 tahun setelah Big Bang.',
+      },
+      {
+        q: 'Dua unsur kimia ringan yang paling melimpah terbentuk beberapa menit setelah Big Bang adalah...',
+        options: ['Oksigen dan Karbon', 'Besi dan Nikel', 'Hidrogen dan Helium', 'Nitrogen dan Argon'],
+        answer: 2,
+        explanation: 'Sekitar 75% alam semesta tersusun dari Hidrogen dan 25% Helium yang menjadi bahan bakar utama bintang.',
+      },
+      {
+        q: 'Teori yang menjelaskan bahwa Matahari dan planet-planet terbentuk dari kabut gas dan debu yang berotasi disebut...',
+        options: ['Teori Keadaan Tetap', 'Teori Nebula (Kabut Surya)', 'Teori Relativitas', 'Teori Lempeng Tektonik'],
+        answer: 1,
+        explanation: 'Teori Nebula (Immanuel Kant & Laplace) menjelaskan awan gas/debu runtuh oleh gravitasi, memipih menjadi cakram, lalu membentuk Matahari dan planet.',
+      },
+      {
+        q: 'Manakah kelompok planet berikut yang seluruhnya termasuk Planet Dalam (Terestrial / Batuan)?',
+        options: [
+          'Merkurius, Venus, Bumi, Mars',
+          'Jupiter, Saturnus, Uranus, Neptunus',
+          'Bumi, Mars, Jupiter, Saturnus',
+          'Merkurius, Bumi, Uranus, Neptunus',
+        ],
+        answer: 0,
+        explanation: 'Merkurius, Venus, Bumi, dan Mars adalah 4 planet dalam yang padat berbatu dan dekat dengan Matahari.',
+      },
+      {
+        q: 'Planet manakah yang memiliki cincin paling megah dan tersusun dari bongkahan es serta batuan?',
+        options: ['Mars', 'Venus', 'Saturnus', 'Merkurius'],
+        answer: 2,
+        explanation: 'Saturnus terkenal dengan sistem cincinnya yang sangat luas, terang, dan tersusun dari es serta batuan.',
+      },
+      {
+        q: 'Planet terbesar di Sistem Tata Surya yang memiliki badai raksasa "Bintik Merah Besar" adalah...',
+        options: ['Neptunus', 'Uranus', 'Bumi', 'Jupiter'],
+        answer: 3,
+        explanation: 'Jupiter adalah planet raksasa gas terbesar di Tata Surya dan memiliki badai raksasa Bintik Merah Besar.',
+      },
+    ];
+
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function startQuiz() {
+      playTone(580, 0.1, 'sine', 0.12);
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+
+      document.getElementById('quiz-start-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-play-screen').classList.remove('hidden');
+      document.getElementById('confetti-layer').innerHTML = '';
+
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const item = quizQuestions[quizIndex];
+      const total = quizQuestions.length;
+
+      document.getElementById('quiz-progress-badge').textContent = `Soal ${quizIndex + 1} / ${total}`;
+      document.getElementById('quiz-score-badge').textContent = `Skor: ${quizScore * 10}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / total) * 100}%`;
+      document.getElementById('quiz-question-text').textContent = `${quizIndex + 1}. ${item.q}`;
+
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      feedbackBox.classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const optionsContainer = document.getElementById('quiz-options-list');
+      optionsContainer.innerHTML = item.options
+        .map(
+          (opt, idx) => `
+          <button
+            onclick="selectQuizOption(${idx})"
+            id="quiz-opt-${idx}"
+            class="quiz-option-btn w-full text-left p-4 sm:p-5 rounded-2xl bg-indigo-900/70 hover:bg-indigo-800/90 border-2 border-indigo-400/40 hover:border-amber-300 text-base sm:text-lg font-medium text-white transition flex items-center gap-3.5"
+          >
+            <span class="w-9 h-9 rounded-xl bg-indigo-950 border border-indigo-400/50 flex items-center justify-center font-display font-bold text-amber-300 shrink-0">
+              ${letters[idx]}
+            </span>
+            <span>${opt}</span>
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    function selectQuizOption(selectedIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const item = quizQuestions[quizIndex];
+      const isCorrect = selectedIdx === item.answer;
+
+      // Kunci semua tombol dan beri highlight warna
+      item.options.forEach((_, idx) => {
+        const btn = document.getElementById(`quiz-opt-${idx}`);
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-indigo-800/90', 'hover:border-amber-300');
+
+        if (idx === item.answer) {
+          btn.className = 'quiz-option-btn w-full text-left p-4 sm:p-5 rounded-2xl bg-emerald-600/35 border-2 border-emerald-400 text-base sm:text-lg font-semibold text-white flex items-center gap-3.5';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'quiz-option-btn w-full text-left p-4 sm:p-5 rounded-2xl bg-rose-600/35 border-2 border-rose-400 text-base sm:text-lg font-semibold text-white flex items-center gap-3.5';
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      const feedbackIcon = document.getElementById('quiz-feedback-icon');
+      const feedbackTitle = document.getElementById('quiz-feedback-title');
+      const feedbackDesc = document.getElementById('quiz-feedback-desc');
+
+      if (isCorrect) {
+        quizScore++;
+        playCorrectSound();
+        feedbackBox.className = 'rounded-2xl p-5 border-2 bg-emerald-950/80 border-emerald-400';
+        feedbackIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-2xl mt-0.5';
+        feedbackTitle.className = 'font-display text-xl font-bold text-emerald-300';
+        feedbackTitle.textContent = 'Hebat! Jawabanmu Benar!';
+      } else {
+        playWrongSound();
+        feedbackBox.className = 'rounded-2xl p-5 border-2 bg-rose-950/80 border-rose-400';
+        feedbackIcon.className = 'fa-solid fa-circle-xmark text-rose-400 text-2xl mt-0.5';
+        feedbackTitle.className = 'font-display text-xl font-bold text-rose-300';
+        feedbackTitle.textContent = 'Belum Tepat, Yuk Pelajari Pembahasannya!';
+      }
+
+      feedbackDesc.textContent = item.explanation;
+      document.getElementById('quiz-score-badge').textContent = `Skor: ${quizScore * 10}`;
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.innerHTML =
+        quizIndex === quizQuestions.length - 1
+          ? 'Lihat Nilai Akhir <i class="fa-solid fa-trophy ml-2"></i>'
+          : 'Soal Berikutnya <i class="fa-solid fa-arrow-right ml-2"></i>';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      quizIndex++;
+      if (quizIndex < quizQuestions.length) {
+        renderQuizQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      document.getElementById('quiz-play-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+      const total = quizQuestions.length;
+      const finalPoints = Math.round((quizScore / total) * 100);
+      const wrongCount = total - quizScore;
+
+      document.getElementById('quiz-final-score').textContent = finalPoints;
+      document.getElementById('quiz-final-correct').textContent = quizScore;
+      document.getElementById('quiz-final-wrong').textContent = wrongCount;
+
+      const rankEl = document.getElementById('quiz-result-rank');
+      const msgEl = document.getElementById('quiz-result-message');
+      const iconEl = document.getElementById('quiz-result-icon');
+
+      if (finalPoints >= 80) {
+        iconEl.textContent = '🏆';
+        rankEl.textContent = '🌟 Predikat: Master Kosmos!';
+        msgEl.textContent = 'Luar biasa! Pemahamanmu tentang Teori Big Bang dan Tata Surya sangat mantap. Pertahankan semangat belajarmu di PKBM Maritim!';
+        launchConfetti();
+        playCorrectSound();
+      } else if (finalPoints >= 60) {
+        iconEl.textContent = '🚀';
+        rankEl.textContent = '✨ Predikat: Kapten Galaksi!';
+        msgEl.textContent = 'Bagus sekali! Kamu sudah memahami sebagian besar materi. Coba baca kembali bagian yang terlewat lalu ulangi kuis untuk skor 100!';
+        playTone(620, 0.2, 'sine', 0.14);
+      } else {
+        iconEl.textContent = '🔭';
+        rankEl.textContent = '🌙 Predikat: Astronot Pemula';
+        msgEl.textContent = 'Tetap semangat! Yuk buka kembali tab Materi untuk mempelajari Teori Big Bang & Planet, lalu coba kuisnya lagi!';
+      }
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      layer.innerHTML = '';
+      const colors = ['#fbbf24', '#22d3ee', '#a855f7', '#34d399', '#fb7185'];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.top = `${Math.random() * -40}px`;
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = `${Math.random() * 0.7}s`;
+        layer.appendChild(piece);
+      }
+    }
+
+    /* =========================================================================
+       8. PERMAINAN DRAG & DROP (DUAL-MODE: DRAG MOUSE + TAP SENTUH MOBILE)
+       ========================================================================= */
+    let currentDDMode = 'planets';
+    let ddItems = [];
+    let ddPlaced = {}; // mapping slotIndex -> itemId
+    let selectedTouchItemId = null;
+
+    const ddDatasets = {
+      planets: {
+        instruction: 'Susun 8 planet dari yang TERDEKAT (1) hingga TERJAUH (8) dari Matahari!',
+        slots: [
+          '1. Terdekat dari Matahari',
+          '2. Planet ke-2',
+          '3. Planet ke-3 (Rumah Kita)',
+          '4. Planet ke-4',
+          '5. Planet ke-5 (Terbesar)',
+          '6. Planet ke-6',
+          '7. Planet ke-7',
+          '8. Terjauh dari Matahari',
+        ],
+        items: planetsData.map((p) => ({
+          id: p.id,
+          correctSlot: p.order - 1,
+          label: p.name,
+          sub: p.type.includes('Dalam') ? 'Planet Dalam' : 'Planet Luar',
+          visual: createPlanetSVG(p.id),
+        })),
+      },
+      bigbang: {
+        instruction: 'Urutkan 5 tahapan kronologi sejarah alam semesta dari AWAL (1) hingga TERBENTUKNYA TATA SURYA (5)!',
+        slots: [
+          'Tahap 1 (t = 0)',
+          'Tahap 2 (10⁻³² detik)',
+          'Tahap 3 (380.000 tahun)',
+          'Tahap 4 (Ratusan juta th)',
+          'Tahap 5 (4,6 miliar th lalu)',
+        ],
+        items: [
+          {
+            id: 'bb-1',
+            correctSlot: 0,
+            label: 'Titik Singularitas',
+            sub: 'Super padat & panas',
+            icon: 'fa-circle-dot text-amber-300',
+          },
+          {
+            id: 'bb-2',
+            correctSlot: 1,
+            label: 'Dentuman Besar & Inflasi',
+            sub: 'Alam semesta mengembang cepat',
+            icon: 'fa-burst text-orange-400',
+          },
+          {
+            id: 'bb-3',
+            correctSlot: 2,
+            label: 'Atom & Cahaya CMB',
+            sub: 'Hidrogen & Helium terbentuk',
+            icon: 'fa-atom text-cyan-300',
+          },
+          {
+            id: 'bb-4',
+            correctSlot: 3,
+            label: 'Bintang & Galaksi',
+            sub: 'Gumpalan gas menyala',
+            icon: 'fa-star text-purple-300',
+          },
+          {
+            id: 'bb-5',
+            correctSlot: 4,
+            label: 'Nebula & Tata Surya',
+            sub: 'Matahari & 8 Planet lahir',
+            icon: 'fa-earth-asia text-emerald-300',
+          },
+        ],
+      },
+    };
+
+    // Mengacak array (Fisher-Yates)
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initDragDropGame(mode) {
+      currentDDMode = mode;
+      selectedTouchItemId = null;
+      ddPlaced = {};
+      const dataset = ddDatasets[mode];
+      ddItems = shuffleArray(dataset.items);
+
+      // Update gaya tombol pemilih level
+      const btnPlanets = document.getElementById('dd-mode-planets');
+      const btnBigBang = document.getElementById('dd-mode-bigbang');
+      if (mode === 'planets') {
+        btnPlanets.className = 'px-4 py-2.5 rounded-2xl font-display font-bold text-base border-2 transition bg-amber-400 text-slate-950 border-amber-200 shadow-lg';
+        btnBigBang.className = 'px-4 py-2.5 rounded-2xl font-display font-semibold text-base border-2 transition bg-indigo-950/80 text-indigo-200 border-indigo-500/40 hover:border-amber-300';
+      } else {
+        btnBigBang.className = 'px-4 py-2.5 rounded-2xl font-display font-bold text-base border-2 transition bg-amber-400 text-slate-950 border-amber-200 shadow-lg';
+        btnPlanets.className = 'px-4 py-2.5 rounded-2xl font-display font-semibold text-base border-2 transition bg-indigo-950/80 text-indigo-200 border-indigo-500/40 hover:border-amber-300';
+      }
+
+      document.getElementById('dd-instruction-text').textContent = dataset.instruction;
+      document.getElementById('dd-result-banner').classList.add('hidden');
+      renderDragDropBoard();
+    }
+
+    function resetCurrentDragDrop() {
+      playTone(460, 0.08, 'sine', 0.1);
+      initDragDropGame(currentDDMode);
+      showToast('Kartu berhasil diacak ulang!', 'fa-shuffle');
+    }
+
+    function createDraggableCardHTML(item, inSlot = false) {
+      const isSelected = selectedTouchItemId === item.id;
+      const visualContent = item.visual
+        ? `<div class="scale-75 -my-4 pointer-events-none">${item.visual}</div>`
+        : `<div class="w-10 h-10 rounded-xl bg-indigo-950 flex items-center justify-center text-2xl mx-auto mb-1 pointer-events-none"><i class="fa-solid ${item.icon}"></i></div>`;
+
+      return `
+        <div
+          draggable="true"
+          data-item-id="${item.id}"
+          ondragstart="handleDragStart(event, '${item.id}')"
+          onclick="handleItemTap(event, '${item.id}')"
+          class="draggable-item ${isSelected ? 'selected-touch' : ''} ${inSlot ? 'w-full' : 'w-36 sm:w-40'} p-3 rounded-2xl bg-gradient-to-b from-indigo-800/95 to-purple-950/95 border-2 border-indigo-400/60 hover:border-amber-300 text-center shadow-md"
+        >
+          ${visualContent}
+          <div class="font-display font-bold text-base text-white leading-tight pointer-events-none">${item.label}</div>
+          <div class="text-xs text-amber-200 mt-0.5 pointer-events-none">${item.sub}</div>
+        </div>
+      `;
+    }
+
+    function renderDragDropBoard(checkedState = null) {
+      const dataset = ddDatasets[currentDDMode];
+      const bankEl = document.getElementById('dd-source-bank');
+      const targetsEl = document.getElementById('dd-drop-targets');
+
+      // Item yang belum diletakkan di slot
+      const placedIds = Object.values(ddPlaced);
+      const unplacedItems = ddItems.filter((it) => !placedIds.includes(it.id));
+
+      if (unplacedItems.length === 0) {
+        bankEl.innerHTML = `<p class="text-emerald-300 font-display font-semibold text-base"><i class="fa-solid fa-circle-check mr-1"></i> Semua kartu sudah diletakkan! Klik tombol "Periksa Jawaban".</p>`;
+      } else {
+        bankEl.innerHTML = unplacedItems.map((item) => createDraggableCardHTML(item, false)).join('');
+      }
+
+      // Sesuaikan jumlah kolom grid berdasarkan mode
+      targetsEl.className =
+        currentDDMode === 'planets'
+          ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'
+          : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4';
+
+      targetsEl.innerHTML = dataset.slots
+        .map((slotLabel, idx) => {
+          const placedItemId = ddPlaced[idx];
+          const placedItem = placedItemId ? ddItems.find((i) => i.id === placedItemId) : null;
+
+          let borderStyle = 'border-indigo-400/50 bg-indigo-950/55';
+          let statusBadge = '';
+
+          if (checkedState && placedItem) {
+            if (placedItem.correctSlot === idx) {
+              borderStyle = 'border-emerald-400 bg-emerald-950/50';
+              statusBadge = `<span class="text-xs font-bold text-emerald-300"><i class="fa-solid fa-check"></i> Benar</span>`;
+            } else {
+              borderStyle = 'border-rose-400 bg-rose-950/50';
+              statusBadge = `<span class="text-xs font-bold text-rose-300"><i class="fa-solid fa-xmark"></i> Tukar posisi</span>`;
+            }
+          }
+
+          return `
+            <div
+              data-slot-index="${idx}"
+              ondragover="handleDragOver(event)"
+              ondragleave="handleDragLeave(event)"
+              ondrop="handleDropOnSlot(event, ${idx})"
+              onclick="handleSlotTap(${idx})"
+              class="drop-zone min-h-[168px] p-3.5 rounded-2xl border-2 border-dashed ${borderStyle} flex flex-col justify-between items-center cursor-pointer"
+            >
+              <div class="w-full flex items-center justify-between gap-1 mb-2">
+                <span class="text-xs sm:text-sm font-display font-bold text-amber-300">${slotLabel}</span>
+                ${statusBadge}
+              </div>
+
+              <div class="w-full flex-1 flex items-center justify-center">
+                ${
+                  placedItem
+                    ? createDraggableCardHTML(placedItem, true)
+                    : `<span class="text-xs sm:text-sm text-indigo-300/80 text-center px-2"><i class="fa-solid fa-arrow-down-to-bracket block text-lg mb-1 opacity-70"></i>Lepas atau ketuk di sini</span>`
+                }
+              </div>
+
+              ${
+                placedItem
+                  ? `<button onclick="removeFromSlot(event, ${idx})" class="mt-2 text-xs text-rose-300 hover:text-rose-200 underline">Kembalikan ke bank</button>`
+                  : ''
+              }
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Event Drag & Drop HTML5 (Desktop/Laptop)
+    function handleDragStart(event, itemId) {
+      event.dataTransfer.setData('text/plain', itemId);
+      selectedTouchItemId = itemId;
+    }
+
+    function handleDragOver(event) {
+      event.preventDefault();
+      event.currentTarget.classList.add('drag-over');
+    }
+
+    function handleDragLeave(event) {
+      event.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleDropOnSlot(event, slotIndex) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('drag-over');
+      const itemId = event.dataTransfer.getData('text/plain') || selectedTouchItemId;
+      if (itemId) {
+        placeItemInSlot(itemId, slotIndex);
+      }
+    }
+
+    // Event Tap-to-Select & Tap-to-Place (Ramah HP/Tablet)
+    function handleItemTap(event, itemId) {
+      event.stopPropagation();
+      playTone(520, 0.05, 'sine', 0.08);
+      if (selectedTouchItemId === itemId) {
+        selectedTouchItemId = null;
+      } else {
+        selectedTouchItemId = itemId;
+      }
+      renderDragDropBoard();
+    }
+
+    function handleSlotTap(slotIndex) {
+      if (!selectedTouchItemId) return;
+      placeItemInSlot(selectedTouchItemId, slotIndex);
+    }
+
+    function placeItemInSlot(itemId, targetSlotIndex) {
+      playTone(620, 0.07, 'sine', 0.1);
+      // Hapus item jika sebelumnya ada di slot lain
+      let previousSlot = null;
+      for (const [sIdx, id] of Object.entries(ddPlaced)) {
+        if (id === itemId) {
+          previousSlot = parseInt(sIdx);
+          delete ddPlaced[sIdx];
+          break;
+        }
+      }
+
+      // Jika target slot sudah terisi, tukar posisi atau kembalikan ke bank
+      const existingItem = ddPlaced[targetSlotIndex];
+      if (existingItem && previousSlot !== null) {
+        ddPlaced[previousSlot] = existingItem;
+      }
+
+      ddPlaced[targetSlotIndex] = itemId;
+      selectedTouchItemId = null;
+      document.getElementById('dd-result-banner').classList.add('hidden');
+      renderDragDropBoard();
+    }
+
+    function removeFromSlot(event, slotIndex) {
+      event.stopPropagation();
+      playTone(380, 0.06, 'sine', 0.08);
+      delete ddPlaced[slotIndex];
+      selectedTouchItemId = null;
+      document.getElementById('dd-result-banner').classList.add('hidden');
+      renderDragDropBoard();
+    }
+
+    function checkDragDropAnswers() {
+      const dataset = ddDatasets[currentDDMode];
+      const totalSlots = dataset.slots.length;
+      const placedCount = Object.keys(ddPlaced).length;
+
+      if (placedCount < totalSlots) {
+        playWrongSound();
+        showToast(`Lengkapi dulu semua ${totalSlots} kotak urutan sebelum memeriksa!`, 'fa-triangle-exclamation');
+        return;
+      }
+
+      let correctCount = 0;
+      for (let i = 0; i < totalSlots; i++) {
+        const item = ddItems.find((it) => it.id === ddPlaced[i]);
+        if (item && item.correctSlot === i) {
+          correctCount++;
+        }
+      }
+
+      renderDragDropBoard(true);
+
+      const banner = document.getElementById('dd-result-banner');
+      const title = document.getElementById('dd-result-title');
+      const desc = document.getElementById('dd-result-desc');
+      banner.classList.remove('hidden');
+
+      if (correctCount === totalSlots) {
+        playCorrectSound();
+        banner.className = 'rounded-2xl p-5 border-2 bg-emerald-950/80 border-emerald-400 text-center';
+        title.className = 'font-display text-2xl sm:text-3xl font-bold text-emerald-300';
+        title.innerHTML = '🎉 Sempurna! Semua Urutan Benar 100%!';
+        desc.className = 'text-base sm:text-lg text-emerald-100 mt-1';
+        desc.textContent =
+          currentDDMode === 'planets'
+            ? 'Keren sekali! Kamu hafal urutan 8 planet Tata Surya dengan tepat. Yuk coba Level 2 (Urutan Big Bang)!'
+            : 'Mantap! Kamu berhasil menyusun sejarah alam semesta dari Singularitas hingga Tata Surya dengan sempurna!';
+      } else {
+        playWrongSound();
+        banner.className = 'rounded-2xl p-5 border-2 bg-amber-950/75 border-amber-400 text-center';
+        title.className = 'font-display text-2xl font-bold text-amber-300';
+        title.innerHTML = `✨ Kamu Benar ${correctCount} dari ${totalSlots} Posisi!`;
+        desc.className = 'text-base sm:text-lg text-amber-100 mt-1';
+        desc.textContent = 'Perhatikan kotak yang berwarna merah, lalu tukar posisinya dan periksa lagi. Kamu pasti bisa!';
+      }
+    }
+
+    /* =========================================================================
+       9. INISIALISASI SAAT HALAMAN SELESAI DIMUAT (WINDOW.ONLOAD)
+       ========================================================================= */
+    window.onload = function () {
+      // 1. Jalankan latar belakang bintang
+      resizeStarfield();
+      animateStarfield();
+
+      // 2. Siapkan tab default (Home) & sub-materi default (Big Bang)
+      switchTab('home');
+      switchSubMateri('bigbang');
+
+      // 3. Render galeri 8 planet kartun & simulasi Big Bang
+      renderPlanetGallery();
+      initSimParticles();
+      resizeBigBangSimCanvas();
+      updateBigBangStage(0);
+
+      // 4. Inisialisasi game Drag & Drop Level 1
+      initDragDropGame('planets');
+    };
+
+    // Responsif saat ukuran layar berubah
+    window.addEventListener('resize', () => {
+      resizeStarfield();
+      resizeBigBangSimCanvas();
+      drawBigBangSimFrame();
+    });
+  </script>
+</body>
+</html>
